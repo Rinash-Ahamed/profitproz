@@ -28,6 +28,7 @@ import { currentPayrollMonth } from '@/lib/payroll'
 import { ExpensePaymentDate } from '@/components/finance/ExpensePaymentDate'
 import { PortalSearchField } from '@/components/ui/PortalSearchField'
 import { AdminNotifications } from '@/components/ui/AdminNotifications'
+import { matchesExpensePaymentDate } from '@/lib/expense-payment-filter'
 
 const ClientServicesPanel = dynamic(() => import('@/app/client-services-panel').then((module) => module.ClientServicesPanel))
 const FinancePanel = dynamic(() => import('@/app/finance-panel').then((module) => module.FinancePanel))
@@ -132,6 +133,8 @@ export function PortalHome({ user, version, title, description }: PortalHomeProp
   const [expenseTrackingView, setExpenseTrackingView] = useState<'staff' | 'admin'>('admin')
   const [expensePersonSearch, setExpensePersonSearch] = useState('')
   const [expenseMonthFilter, setExpenseMonthFilter] = useState('')
+  const [expensePaidFrom, setExpensePaidFrom] = useState('')
+  const [expensePaidTo, setExpensePaidTo] = useState('')
   const [expensePaymentFilter, setExpensePaymentFilter] = useState<'all' | 'paid' | 'unpaid'>('all')
   const [expenseSettings, setExpenseSettings] = useState<ExpenseFieldSettings>({ cityRequired: true, descriptionRequired: true, receiptRequired: true })
   const [securitySettings, setSecuritySettings] = useState<SecuritySettings>({ sessionHours: 12, minPasswordLength: 12, requireUppercase: false, requireNumber: false })
@@ -975,6 +978,7 @@ export function PortalHome({ user, version, title, description }: PortalHomeProp
 
   const pendingExpenses = expenseList.filter((expense) => expense.status === 'pending')
   const expensePersonQuery = expensePersonSearch.trim().toLowerCase()
+  const hasExpenseFilters = !!expensePersonQuery || !!expenseMonthFilter || expensePaymentFilter !== 'all' || !!expensePaidFrom || !!expensePaidTo
   const expenseMonthOptions = Array.from(new Set(expenseList
     .map((expense) => expense.expenseDate?.slice(0, 7) || '')
     .filter((month) => /^\d{4}-\d{2}$/.test(month))))
@@ -983,6 +987,7 @@ export function PortalHome({ user, version, title, description }: PortalHomeProp
     .filter((expense) => expenseTrackingView === 'admin' ? expense.submittedByRole === 'admin' : expense.submittedByRole !== 'admin')
     .filter((expense) => !expensePersonQuery || (expense.staffName || expense.staffEmail).toLowerCase().includes(expensePersonQuery))
     .filter((expense) => !expenseMonthFilter || expense.expenseDate?.startsWith(`${expenseMonthFilter}-`))
+    .filter((expense) => matchesExpensePaymentDate(expense, expensePaidFrom, expensePaidTo))
     .filter((expense) => expensePaymentFilter === 'all' || (expensePaymentFilter === 'paid' ? expense.paymentStatus === 'paid' : expense.status === 'approved' && expense.paymentStatus !== 'paid'))
     .sort((a, b) => {
       if (expensePaymentFilter === 'all') {
@@ -1397,7 +1402,7 @@ export function PortalHome({ user, version, title, description }: PortalHomeProp
                           <div className="flex flex-wrap items-center justify-between gap-4">
                             <div><p className="text-lg font-semibold text-ink">{expenseTrackingView === 'admin' ? 'Admin Expenses' : 'Staff Expense Approvals'}</p><p className="mt-1 text-sm text-sub">{expenseTrackingView === 'admin' ? 'Review expenses recorded directly by Admin users.' : 'Review and decide employee expense claims.'}</p></div>
                             <div className="flex flex-wrap items-center gap-3">
-                              <div className="rounded-lg border border-[#66B159]/25 bg-[#66B159]/10 px-4 py-2 text-right"><p className="text-[10px] font-semibold uppercase tracking-wider text-sub">{expensePersonSearch.trim() || expenseMonthFilter || expensePaymentFilter !== 'all' ? 'Filtered total' : 'Total amount'}</p><p className="mt-0.5 text-lg font-bold text-[#66B159]">₹{visibleTrackedExpenseTotal.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</p></div>
+                              <div className="rounded-lg border border-[#66B159]/25 bg-[#66B159]/10 px-4 py-2 text-right"><p className="text-[10px] font-semibold uppercase tracking-wider text-sub">{hasExpenseFilters ? 'Filtered total' : 'Total amount'}</p><p className="mt-0.5 text-lg font-bold text-[#66B159]">₹{visibleTrackedExpenseTotal.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</p></div>
                               <PortalActionButton type="button" onClick={handleExportExpenses} className="flex h-10 items-center gap-2 rounded-lg bg-[#66B159] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#73bd66]"><FileDown className="h-4 w-4" /> Export CSV</PortalActionButton>
                             </div>
                           </div>
@@ -1405,7 +1410,7 @@ export function PortalHome({ user, version, title, description }: PortalHomeProp
                             <button type="button" onClick={() => { setExpenseTrackingView('admin'); setExpensePersonSearch(''); setExpensePaymentFilter('all') }} className={`rounded-md px-4 py-2 text-sm font-semibold transition-colors ${expenseTrackingView === 'admin' ? 'bg-[#66B159] text-white' : 'text-sub hover:bg-zinc-800 hover:text-ink'}`}>Admin Expenses</button>
                             <button type="button" onClick={() => { setExpenseTrackingView('staff'); setExpensePersonSearch(''); setExpensePaymentFilter('all') }} className={`rounded-md px-4 py-2 text-sm font-semibold transition-colors ${expenseTrackingView === 'staff' ? 'bg-[#66B159] text-white' : 'text-sub hover:bg-zinc-800 hover:text-ink'}`}>Staff Expenses</button>
                           </div>
-                          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                             {expenseTrackingView === 'admin' ? (
                               <label className="block"><span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-wider text-sub">Admin name</span>
                               <select value={expensePersonSearch} onChange={(event) => setExpensePersonSearch(event.target.value)} className="h-10 w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 text-sm text-ink focus:border-[#66B159] focus:outline-none">
@@ -1425,7 +1430,15 @@ export function PortalHome({ user, version, title, description }: PortalHomeProp
                             <label className="block"><span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-wider text-sub">Payment status</span>
                             <select value={expensePaymentFilter} onChange={(event) => setExpensePaymentFilter(event.target.value as typeof expensePaymentFilter)} className="h-10 w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 text-sm text-ink focus:border-[#66B159] focus:outline-none"><option value="all">All payment statuses</option><option value="paid">Paid</option><option value="unpaid">Unpaid</option></select>
                             </label>
+                            <label className="block"><span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-wider text-sub">Paid on — from (IST)</span>
+                              <DatePickerInput value={expensePaidFrom} onChange={setExpensePaidFrom} max={expensePaidTo || undefined} className="h-10 w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 text-sm text-ink focus:border-[#66B159] focus:outline-none" />
+                            </label>
+                            <label className="block"><span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-wider text-sub">Paid on — to (IST)</span>
+                              <DatePickerInput value={expensePaidTo} onChange={setExpensePaidTo} min={expensePaidFrom || undefined} className="h-10 w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 text-sm text-ink focus:border-[#66B159] focus:outline-none" />
+                            </label>
+                            <div className="flex items-end"><PortalActionButton disabled={!hasExpenseFilters} onClick={() => { setExpensePersonSearch(''); setExpenseMonthFilter(''); setExpensePaymentFilter('all'); setExpensePaidFrom(''); setExpensePaidTo('') }} className="h-10 w-full justify-center rounded-lg border border-zinc-700 px-3 text-sm text-sub hover:text-ink disabled:opacity-40"><XCircle className="h-4 w-4" aria-hidden="true" />Clear filters</PortalActionButton></div>
                           </div>
+                          {expensePaidFrom || expensePaidTo ? <p className="mt-3 text-xs text-sub">Payment dates use IST and include both selected days. Only paid expenses with a recorded payment date can match.</p> : null}
                         </div>
                       <div className="overflow-x-auto">
                         <table className="w-full text-sm">
@@ -1443,7 +1456,7 @@ export function PortalHome({ user, version, title, description }: PortalHomeProp
                             {loading ? (
                               <tr><td colSpan={expenseTrackingView === 'admin' ? 5 : 6} className="py-10 text-center text-sub"><Loader2 className="mx-auto h-6 w-6 animate-spin" /></td></tr>
                             ) : visibleTrackedExpenses.length === 0 ? (
-                              <tr><td colSpan={expenseTrackingView === 'admin' ? 5 : 6} className="py-10 text-center text-sub">{expensePersonSearch.trim() || expenseMonthFilter || expensePaymentFilter !== 'all' ? 'No expenses match the selected filters.' : expenseTrackingView === 'admin' ? 'No Admin expenses recorded yet.' : 'No staff expenses submitted yet.'}</td></tr>
+                              <tr><td colSpan={expenseTrackingView === 'admin' ? 5 : 6} className="py-10 text-center text-sub">{hasExpenseFilters ? 'No expenses match the selected filters.' : expenseTrackingView === 'admin' ? 'No Admin expenses recorded yet.' : 'No staff expenses submitted yet.'}</td></tr>
                             ) : (
                               visibleTrackedExpenses.map((expense) => (
                                 <tr key={expense.id} className="border-b border-zinc-800 last:border-none">
