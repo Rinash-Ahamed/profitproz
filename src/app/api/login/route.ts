@@ -3,12 +3,9 @@ import { authConfig, authenticateUser, createSessionToken, getAuthConfigurationE
 import { getAdminByEmail, getSecuritySettings, isFirestoreConfigured } from '@/lib/firestore'
 import { createMfaLoginToken, MFA_LOGIN_COOKIE } from '@/lib/mfa'
 
-const loginAttempts = new Map<string, { count: number; resetAt: number }>()
+import { limitLoginAccount } from '@/lib/api-rate-limit'
 
 export async function POST(request: Request) {
-  const clientKey = (request.headers.get('x-vercel-forwarded-for') || request.headers.get('x-forwarded-for'))?.split(',')[0]?.trim() || 'local'
-  const attempt = loginAttempts.get(clientKey)
-  if (attempt && attempt.resetAt > Date.now() && attempt.count >= 8) return NextResponse.json({ message: 'Too many login attempts. Please try again later.' }, { status: 429 })
   let body: unknown
 
   try {
@@ -17,7 +14,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: 'Invalid login request.' }, { status: 400 })
   }
 
-  const { email, password } = body as { email?: unknown; password?: unknown }
+  const { email, password } = (body && typeof body === 'object' ? body : {}) as { email?: unknown; password?: unknown }
 
   if (typeof email !== 'string' || typeof password !== 'string' || !email.trim() || !password || email.length > 254 || password.length > 1024) {
     return NextResponse.json({ message: 'Email and password are required.' }, { status: 400 })
@@ -36,6 +33,9 @@ export async function POST(request: Request) {
     )
   }
 
+  const limited = await limitLoginAccount(email)
+  if (limited) return limited
+
   try {
     const [user, security] = await Promise.all([
       authenticateUser(email, password),
@@ -43,11 +43,9 @@ export async function POST(request: Request) {
     ])
 
     if (!user) {
-      loginAttempts.set(clientKey, { count: (attempt?.resetAt && attempt.resetAt > Date.now() ? attempt.count : 0) + 1, resetAt: Date.now() + 15 * 60 * 1000 })
       return NextResponse.json({ message: 'Invalid email or password.' }, { status: 401 })
     }
 
-    loginAttempts.delete(clientKey)
     const maxAge = security.sessionHours * 60 * 60
 
     if (user.role === 'admin' && isFirestoreConfigured()) {

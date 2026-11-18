@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { applyApiRateLimit } from '@/lib/api-rate-limit'
 
 const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
 const MAX_API_BODY_BYTES = 32 * 1024
 
-export function proxy(request: NextRequest) {
-  if (!MUTATING_METHODS.has(request.method)) return NextResponse.next()
+export async function proxy(request: NextRequest) {
+  if (!MUTATING_METHODS.has(request.method)) return applyApiRateLimit(request)
 
   const origin = request.headers.get('origin')
   const fetchSite = request.headers.get('sec-fetch-site')
@@ -18,7 +19,7 @@ export function proxy(request: NextRequest) {
     return NextResponse.json({ message: 'Request body is too large.' }, { status: 413 })
   }
 
-  return NextResponse.next()
+  return applyApiRateLimit(request)
 }
 
 export const config = {

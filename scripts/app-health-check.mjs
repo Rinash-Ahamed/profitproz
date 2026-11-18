@@ -3,6 +3,8 @@ import net from 'node:net'
 import path from 'node:path'
 import process from 'node:process'
 import { spawn } from 'node:child_process'
+import { randomBytes } from 'node:crypto'
+import { startRateLimitTestStore } from './rate-limit-test-store.mjs'
 
 const ROOT = process.cwd()
 const API_DIRECTORY = path.join(ROOT, 'src', 'app', 'api')
@@ -163,10 +165,12 @@ async function main() {
 
   const port = Number(process.env.APP_HEALTH_PORT) || await findAvailablePort()
   const baseUrl = `http://127.0.0.1:${port}`
+  const limiterStore = await startRateLimitTestStore()
   let logs = ''
   const server = spawn(process.execPath, [NEXT_ENTRY, 'start', '-H', '127.0.0.1', '-p', String(port)], {
     cwd: ROOT,
-    env: { ...process.env, NODE_ENV: 'production' },
+    env: { ...process.env, NODE_ENV: 'production', VERCEL: '0', AUTH_SECRET: randomBytes(32).toString('hex'),
+      RATE_LIMIT_LOCAL_TEST: '1', RATE_LIMIT_REDIS_REST_URL: limiterStore.url, RATE_LIMIT_REDIS_REST_TOKEN: limiterStore.token },
     stdio: ['ignore', 'pipe', 'pipe'],
     windowsHide: true,
   })
@@ -181,6 +185,7 @@ async function main() {
     if (failed.length) process.exitCode = 1
   } finally {
     await stopServer(server)
+    await limiterStore.close()
   }
 }
 

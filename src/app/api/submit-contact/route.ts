@@ -16,7 +16,7 @@ export async function POST(request: NextRequest) {
 
   try {
     body = await request.json()
-    const input = body as Record<string, unknown>
+    const input = (body && typeof body === 'object' ? body : {}) as Record<string, unknown>
     const name = optionalString(input.name, 100)
     const email = optionalString(input.email, 254)
     const phone = optionalString(input.phone, 20)
@@ -47,8 +47,8 @@ export async function POST(request: NextRequest) {
     })
 
     return NextResponse.json({ success: true, message: 'Form submitted successfully.' })
-  } catch (error) {
-    console.error('Contact form email failed:', error)
+  } catch {
+    console.error('Contact form email delivery failed.')
     return NextResponse.json(
       {
         success: false,
