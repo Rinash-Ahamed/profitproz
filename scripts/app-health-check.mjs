@@ -170,7 +170,7 @@ async function main() {
   const server = spawn(process.execPath, [NEXT_ENTRY, 'start', '-H', '127.0.0.1', '-p', String(port)], {
     cwd: ROOT,
     env: { ...process.env, NODE_ENV: 'production', VERCEL: '0', AUTH_SECRET: randomBytes(32).toString('hex'),
-      RATE_LIMIT_LOCAL_TEST: '1', RATE_LIMIT_REDIS_REST_URL: limiterStore.url, RATE_LIMIT_REDIS_REST_TOKEN: limiterStore.token },
+      RATE_LIMIT_STORE: 'redis', RATE_LIMIT_LOCAL_TEST: '1', RATE_LIMIT_REDIS_REST_URL: limiterStore.url, RATE_LIMIT_REDIS_REST_TOKEN: limiterStore.token },
     stdio: ['ignore', 'pipe', 'pipe'],
     windowsHide: true,
   })

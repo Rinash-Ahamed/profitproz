@@ -1,25 +1,36 @@
 # API rate limiting
 
-## Deployment prerequisite — configure before release
+## Default: no Redis required
 
-All `/api/:path*` requests pass through `src/proxy.ts`. Production requires an
-HTTPS Redis REST service supporting `EVAL`, `TIME`, `HMGET`, `HSET`, and `PEXPIRE`.
-Configure `RATE_LIMIT_REDIS_REST_URL` and `RATE_LIMIT_REDIS_REST_TOKEN` as **server-only**
-Vercel environment variables. The standard `UPSTASH_REDIS_REST_*` or `KV_REST_API_*`
-pairs are accepted too. Use a dedicated database, a write-capable token and a region
-close to the app. Never use `NEXT_PUBLIC_` or commit credentials.
+All `/api/:path*` requests pass through `src/proxy.ts`. With `RATE_LIMIT_STORE`
+unset or set to `memory`, every environment uses bounded in-memory token buckets.
+No external service, additional credentials, database writes or Redis requests
+are required. Existing Redis environment variables are ignored in memory mode.
 
-Missing/invalid configuration or a store outage returns generic **503** with
-`Retry-After: 5`; there is no production in-memory fallback. Configure and validate
-in Preview before promoting. Keep existing WAF rules enabled: application limiting
-does not replace volumetric DDoS protection. The health-check script always overrides
-store credentials with a loopback double and a random session secret; it cannot
-exercise authenticated production data.
+This is best-effort **per-instance** protection. Counters reset on restarts and
+are not shared between Vercel instances or independently bundled functions.
+Do not describe it as distributed rate limiting. Keep existing Vercel WAF rules
+enabled and monitor abuse. Account/IP classification, route authorization and
+429 responses still apply. No production business records are changed.
+
+## Optional upgrade: shared Redis
+
+Set `RATE_LIMIT_STORE=redis` explicitly to opt in, then configure
+`RATE_LIMIT_REDIS_REST_URL` and `RATE_LIMIT_REDIS_REST_TOKEN` as server-only variables.
+Standard `UPSTASH_REDIS_REST_*` or `KV_REST_API_*` pairs are also supported.
+Use a dedicated HTTPS REST Redis with EVAL, TIME, HMGET, HSET and PEXPIRE support
+and a write-capable token. Never use NEXT_PUBLIC_ or commit credentials.
+
+Only explicit Redis mode fails closed with generic 503 and Retry-After: 5 when
+the store is missing or unavailable. There is no automatic outage fallback in
+Redis mode. A 1.5-second timeout and five-second circuit breaker bound store work.
+Test real Lua against dedicated staging Redis before enabling this mode in production.
 
 ## Budgets
 
 Token buckets start with the stated capacity and refill continuously over the
-window. These are shared group budgets, **not multiplied by each URL or record ID**.
+window. Group budgets are not multiplied by each URL, query or record ID.
+In memory mode, all capacities below apply per running instance.
 Rejected requests do not consume tokens or extend the waiting period.
 
 | Requests | Capacity / refill window | Identity |
@@ -39,57 +50,50 @@ Rejected requests do not consume tokens or extend the waiting period.
 | Payroll generation | 6 / 5 minutes | Account, otherwise IP |
 | Invoice generation | 20 / minute | Account, otherwise IP |
 
-All attempts count, including successful login attempts. Limits do not replace
-route authorization: handlers still check active accounts, roles and session revocation.
-Logout and session refresh inherit general write limits. Authenticated accounts
-behind a shared office IP get independent account budgets under the higher IP ceiling.
+All attempts count, including successful logins. Handlers still check active
+accounts, roles and session revocation. Logout and session refresh use the
+general write budget. Signed-in users behind a shared IP have individual account
+budgets under the higher IP ceiling.
 
-## Responses, safety and performance
+## Responses, performance and data safety
 
-429 responses include a generic JSON message, `code: RATE_LIMITED`, `Retry-After`
-(seconds), `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset`
-(Unix seconds). Reset describes full refill of the reported bucket, while
-Retry-After describes the next permitted retry. API responses remain private/no-store.
-The browser's shared API helper observes a bounded, memory-only cooldown for the
-same method/path, without retrying writes or logging out on 429.
+429 responses contain a generic message, code RATE_LIMITED, Retry-After in seconds,
+X-RateLimit-Limit, X-RateLimit-Remaining and X-RateLimit-Reset (Unix seconds).
+Reset indicates full refill; Retry-After indicates the next permitted retry.
+API responses remain private/no-store. The browser API helper has a bounded,
+memory-only method/path cooldown; writes are never automatically retried.
 
-One Redis REST call checks all proxy budgets atomically using the Redis clock.
-Login has one extra account check before database/password work. Requests use a
-1.5-second store timeout and a 5-second per-instance outage circuit breaker.
-The lightweight signature check does not query Firestore or authorize the request.
-The signed session format and auth module exports are preserved.
+Memory mode performs synchronous budget checks with no network round trip.
+State is capped at 5,000 keys; expired entries are swept automatically. If capacity
+is exhausted, requests are temporarily rejected rather than growing memory unboundedly.
+Optional Redis mode checks all proxy budgets in one atomic script using Redis time;
+login adds a separate account check before password/database work.
 
-Keys are HMAC hashes of identities, with an environment-specific namespace and
-automatic expiry no longer than 15 minutes after the last accepted request. No raw
-IP, email, cookies, payloads or credentials are stored in keys or emitted by limiter
-logs. Only limiter hash fields are written. No database migrations, cleanup commands,
-business-record writes, query-result truncation, or auth caching are introduced.
-Existing paginated queries, short-lived tab caches, deduplication and lightweight
-notification polling remain intact. Large legacy full-list/export queries remain
-compatible, now with bounded access; mandatory pagination would require a separate
-API/client migration. Monitor latency and Redis command costs; do not claim all
-database reads are optimized or DDoS-proof.
+Keys contain HMAC identifiers, not raw IPs, emails, credentials or request bodies.
+Local keys expire; optional Redis keys have automatic TTLs. No application database
+migrations, cleanup, business-record writes, mandatory pagination, result truncation,
+or authentication caching are introduced. Existing tab caches, request deduplication,
+paginated queries and lightweight notification polling remain intact. Legacy full-list
+queries remain compatible; this does not claim all database queries are optimized.
 
-Vercel uses its platform-provided `x-vercel-forwarded-for`. Other hosts ignore
-forwarded headers unless `RATE_LIMIT_TRUST_PROXY=1` is explicitly set behind a
-reverse proxy that strips and replaces them. Without this, callers share the
-`untrusted-peer` budget. Never enable trust for a directly exposed origin.
+Vercel uses its platform-provided x-vercel-forwarded-for. Other hosts ignore forwarded
+headers unless RATE_LIMIT_TRUST_PROXY=1 is explicitly set behind a trusted proxy that
+strips and overwrites X-Forwarded-For. Otherwise callers share an untrusted-peer budget.
+Never enable proxy trust for a directly exposed origin.
 
-## Validation / rollout
+## Validation and rollout
 
-1. Run `node scripts/test-api-rate-limits.mjs`. It uses VM-loaded actual modules,
-   local memory and a loopback HTTP double; no `.env`, database or mail access.
-2. Use a **dedicated staging Redis**, not the business/production store, to run the
-   real Lua integration check described by `scripts/test-rate-limit-redis.mjs`.
-3. Build/lint only when requested by the project workflow. After a current build,
-   `npm run health-check` probes safe GET responses using the isolated limiter store.
-4. In Vercel Preview, verify login/MFA, contact, two accounts behind one IP,
-   multi-tab notification polling, exports and normal expense/task workflows.
-5. Monitor 429/503 counts, p95 API latency and Redis consumption before promoting.
-   If tuning is necessary, adjust policy capacities; do not disable production
-   shared storage or remove server authorization checks.
+1. Run `node scripts/test-api-rate-limits.mjs`: actual modules, local memory and an
+   isolated loopback HTTP double; no .env, Firestore, production Redis or mail access.
+2. Verify the default production mode permits normal requests without any Redis
+   configuration, still returns 429 when exhausted, and makes no store network calls.
+3. Only for optional Redis mode, run `scripts/test-rate-limit-redis.mjs` against a
+   dedicated staging Redis with explicit test credentials.
+4. Build/lint only when requested. After a current build, the health-check script
+   uses a loopback double and random session secret, never production limiter storage.
+5. Redeploy, then verify login/MFA, contact, notification polling and expense/task
+   workflows. Monitor 429s, resource usage and WAF events; upgrade to shared storage
+   if abuse or traffic requires globally consistent limits.
 
-Development without Redis uses a bounded 5,000-key local limiter. When configured,
-development uses Redis and fails closed on failure. `RATE_LIMIT_LOCAL_TEST=1` permits
-HTTP only for loopback test stores and only outside Vercel; it does not disable limits.
-Do not configure that variable on deployments.
+RATE_LIMIT_LOCAL_TEST=1 permits HTTP only for loopback test stores outside Vercel.
+It does not disable limits; never configure it on deployments.

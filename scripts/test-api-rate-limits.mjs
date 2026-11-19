@@ -127,7 +127,7 @@ check((await local.consumeRateLimit([bucket('unspent', 1)])).allowed, 'rejection
 // Independent instances share only an isolated in-memory HTTP store; never production Redis.
 const store = await startRateLimitTestStore()
 try {
-  const env = { NODE_ENV: 'production', AUTH_SECRET: secret, VERCEL: '0', RATE_LIMIT_TRUST_PROXY: '1', RATE_LIMIT_LOCAL_TEST: '1', RATE_LIMIT_REDIS_REST_URL: store.url, RATE_LIMIT_REDIS_REST_TOKEN: store.token }
+  const env = { NODE_ENV: 'production', AUTH_SECRET: secret, VERCEL: '0', RATE_LIMIT_STORE: 'redis', RATE_LIMIT_TRUST_PROXY: '1', RATE_LIMIT_LOCAL_TEST: '1', RATE_LIMIT_REDIS_REST_URL: store.url, RATE_LIMIT_REDIS_REST_TOKEN: store.token }
   const instances = Array.from({ length: 4 }, () => runtime(env).load('src/lib/api-rate-limit.ts'))
   const started = performance.now()
   const responses = await Promise.all(Array.from({ length: 20 }, (_, i) => instances[i % 4].applyApiRateLimit(request('/api/submit-contact', 'POST', { 'x-forwarded-for': '192.0.2.20' }))))
@@ -145,12 +145,20 @@ try {
 } finally { await store.close() }
 
 let networkCalls = 0
-const failing = runtime({ NODE_ENV: 'production', AUTH_SECRET: secret, RATE_LIMIT_REDIS_REST_URL: 'https://store.invalid', RATE_LIMIT_REDIS_REST_TOKEN: 'test-secret-never-log' }, { fetch: async () => { networkCalls++; throw new Error('test-secret-never-log') } })
+const failing = runtime({ NODE_ENV: 'production', AUTH_SECRET: secret, RATE_LIMIT_STORE: 'redis', RATE_LIMIT_REDIS_REST_URL: 'https://store.invalid', RATE_LIMIT_REDIS_REST_TOKEN: 'test-secret-never-log' }, { fetch: async () => { networkCalls++; throw new Error('test-secret-never-log') } })
 for (let i = 0; i < 3; i++) check((await failing.load('src/lib/api-rate-limit.ts').applyApiRateLimit(request('/api/test'))).status === 503, 'outage fails closed')
 check(networkCalls === 1, 'circuit breaker avoids redundant calls during outage')
 check(!failing.logs.join('').includes('test-secret-never-log'), 'store errors and credentials never logged')
-const missing = runtime({ NODE_ENV: 'production', AUTH_SECRET: secret }).load('src/lib/api-rate-limit.ts')
+const missing = runtime({ NODE_ENV: 'production', AUTH_SECRET: secret, RATE_LIMIT_STORE: 'redis' }).load('src/lib/api-rate-limit.ts')
 check((await missing.applyApiRateLimit(request('/api/test'))).status === 503, 'missing production store never silently falls back')
+let unexpectedCalls = 0
+const memory = runtime({ NODE_ENV: 'production', AUTH_SECRET: secret, RATE_LIMIT_REDIS_REST_URL: 'https://unused.invalid', RATE_LIMIT_REDIS_REST_TOKEN: 'unused' }, {
+  fetch: async () => { unexpectedCalls++; throw new Error('No network calls allowed') },
+}).load('src/lib/api-rate-limit.ts')
+const memoryRequests = await Promise.all(Array.from({ length: 6 }, () => memory.applyApiRateLimit(request('/api/submit-contact', 'POST'))))
+check(memoryRequests.filter((response) => response.status === 200).length === 5, 'default production memory mode permits requests without Redis')
+check(memoryRequests[5].status === 429, 'default production memory mode still enforces limits')
+check(unexpectedCalls === 0, 'default mode ignores Redis credentials and makes no external calls')
 
 // Do not trust user-supplied forwarding headers on non-Vercel hosts by default.
 const peers = []
