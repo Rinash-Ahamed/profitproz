@@ -28,10 +28,10 @@ export function Footer() {
     <footer ref={footerRef} className="border-t border-zinc-800">
       {/* Main footer body */}
       <div className="max-w-6xl mx-auto px-6 md:px-10 pt-10 pb-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-8">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 md:gap-12 lg:grid-cols-4 lg:gap-8">
 
           {/* Brand column */}
-          <div className="lg:col-span-1">
+          <div className="col-span-2 md:col-span-1">
             <Link href="/" className="block mb-5">
               <motion.div
                 animate={{ scale: active && !reduceMotion ? [1, 1.02, 1] : 1 }}
@@ -46,20 +46,20 @@ export function Footer() {
             {/* Contact info */}
             <div className="space-y-2.5">
               <a href="mailto:support@profitproz.com" className="flex items-center gap-2.5 text-ghost hover:text-ink text-xs font-sans transition-colors duration-200">
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" className="flex-shrink-0">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" className="flex-shrink-0 text-[#66B159]">
                   <rect x="1" y="3" width="12" height="8" rx="1.5" stroke="currentColor" strokeWidth="1.2"/>
                   <path d="M1 4.5l6 4 6-4" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
                 </svg>
                 support@profitproz.com
               </a>
               <a href="tel:+919363509110" className="flex items-center gap-2.5 text-ghost hover:text-ink text-xs font-sans transition-colors duration-200">
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" className="flex-shrink-0">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" className="flex-shrink-0 text-[#66B159]">
                   <path d="M2 2.5C2 2 2.5 1.5 3 1.5h1.5l1 2.5-1 1c.5 1 1.5 2 2.5 2.5l1-1 2.5 1V9c0 .5-.5 1-1 1C5 10 2 6.5 2 2.5z" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
                 </svg>
                 +91 936 350 9110
               </a>
               <p className="flex items-center gap-2.5 text-ghost text-xs font-sans">
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" className="flex-shrink-0">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" className="flex-shrink-0 text-[#66B159]">
                   <circle cx="7" cy="6" r="2" stroke="currentColor" strokeWidth="1.2"/>
                   <path d="M7 1C4.5 1 2.5 3 2.5 5.5c0 3.5 4.5 7.5 4.5 7.5s4.5-4 4.5-7.5C11.5 3 9.5 1 7 1z" stroke="currentColor" strokeWidth="1.2"/>
                 </svg>
@@ -97,11 +97,11 @@ export function Footer() {
           </div>
 
           {/* Platforms column */}
-          <div>
+          <div className="col-span-2 md:col-span-1">
             <p className="label-upper text-sub mb-5">OTA Platforms</p>
-            <ul className="space-y-3">
+            <ul className="flex flex-nowrap gap-x-6 overflow-x-auto overscroll-x-contain pb-2 md:block md:overflow-visible md:pb-0 md:space-y-3">
               {platforms.map((p) => (
-                <li key={p} className="flex items-center gap-2">
+                <li key={p} className="flex shrink-0 items-center gap-2 whitespace-nowrap">
                   <div className="w-1 h-1 rounded-full bg-[#66B159] flex-shrink-0" />
                   <span className="text-ghost text-sm font-sans">{p}</span>
                 </li>

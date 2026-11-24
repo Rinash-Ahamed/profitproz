@@ -10,7 +10,6 @@ const links = [
   { label: 'Home', href: '/' },
   { label: 'Revenue Management', href: '/revenue' },
   { label: 'Hotel Onboarding', href: '/onboarding' },
-  { label: 'Testimonials', href: '/#testimonials' },
   { label: 'Contact', href: '/contact' },
   { label: 'About Us', href: '/about' },
 ]
@@ -63,8 +62,8 @@ export function Nav() {
               const isExternal = l.href.startsWith('http')
               let isActive = path === l.href
               if (l.href === '/') {
-                // Home is active only if on root and no hash
-                isActive = path === '/' && hash === ''
+                // Home remains active when viewing an anchored homepage section.
+                isActive = path === '/'
               } else if (l.href.startsWith('/#')) {
                 // Hash links are active if on root and hash matches
                 isActive = path === '/' && hash === l.href.substring(1)
@@ -83,12 +82,13 @@ export function Nav() {
                 <Link
                   key={l.href}
                   href={l.href}
+                  aria-current={isActive ? 'page' : undefined}
                   onClick={l.href === '/' ? () => setHash('') : undefined}
                   className={`px-3.5 py-2 rounded-lg text-sm font-sans transition-colors duration-200 ${
                     isActive ? 'text-ink' : 'text-sub hover:text-ink'
                   }`}
                 >
-                  {l.label}
+                  <span className={`relative inline-block after:absolute after:-bottom-1.5 after:left-0 after:h-0.5 after:w-full after:origin-left after:rounded-full after:bg-[#66B159] after:transition-transform after:duration-200 ${isActive ? 'after:scale-x-100' : 'after:scale-x-0'}`}>{l.label}</span>
                 </Link>
               )
             })}
@@ -141,8 +141,8 @@ export function Nav() {
                 const isExternal = l.href.startsWith('http')
                 let isActive = path === l.href
                 if (l.href === '/') {
-                  // Home is active only if on root and no hash
-                  isActive = path === '/' && hash === ''
+                  // Home remains active when viewing an anchored homepage section.
+                  isActive = path === '/'
                 } else if (l.href.startsWith('/#')) {
                   // Hash links are active if on root and hash matches
                   isActive = path === '/' && hash === l.href.substring(1)
@@ -162,6 +162,7 @@ export function Nav() {
                   <Link
                     key={l.href}
                     href={l.href}
+                    aria-current={isActive ? 'page' : undefined}
                     onClick={() => {
                       setOpen(false)
                       if (l.href === '/') {
@@ -172,7 +173,7 @@ export function Nav() {
                       isActive ? 'text-ink' : 'text-sub hover:text-ink'
                     }`}
                   >
-                    {l.label}
+                    <span className={`relative inline-block after:absolute after:-bottom-1.5 after:left-0 after:h-0.5 after:w-full after:origin-left after:rounded-full after:bg-[#66B159] after:transition-transform after:duration-200 ${isActive ? 'after:scale-x-100' : 'after:scale-x-0'}`}>{l.label}</span>
                   </Link>
                 )
               })}

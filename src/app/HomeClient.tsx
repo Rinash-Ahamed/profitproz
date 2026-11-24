@@ -125,7 +125,7 @@ export default function HomeClient() {
           {/* Trust row */}
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             {[
-              { text: 'Early-stage growth focus' },
+              { text: 'Serving Tamil Nadu, Kerala & Karnataka' },
               { text: 'No lock-in contracts' },
               { text: 'Launch support in 14 days' },
             ].map((t) => (

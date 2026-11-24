@@ -37,7 +37,7 @@ const contactCards = [
     ),
     label: 'Office',
     value: 'Coimbatore, India',
-    sub: 'Partnering with hotels across India',
+    sub: 'Serving Tamil Nadu, Kerala and Karnataka',
     href: undefined,
   },
 ]

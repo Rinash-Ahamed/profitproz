@@ -2,6 +2,7 @@
 import { motion } from 'framer-motion'
 import Link from 'next/link'
 import { useInView } from '@/hooks/useInView'
+import { useVisibleActivity } from '@/hooks/useVisibleActivity'
 
 const points = [
   { icon: '◉', heading: 'Free revenue audit', body: 'A full analysis of your pricing, OTA position, and competitor rates - delivered as a clear report.' },
@@ -11,6 +12,7 @@ const points = [
 
 export function HomeCTA() {
   const { ref, inView } = useInView(0.2)
+  const active = useVisibleActivity(ref)
 
   return (
     <section
@@ -23,13 +25,13 @@ export function HomeCTA() {
         animate={inView ? { opacity: 1, y: 0, scale: 1 } : {}}
         transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
       >
-        <div className="surface rounded-2xl overflow-hidden">
+        <div className="cta-depth-panel surface rounded-2xl overflow-hidden" data-active={active}>
           <div className="grid grid-cols-1 lg:grid-cols-2">
 
             {/* Left - text */}
             <div className="p-8 md:p-10 flex flex-col justify-between">
               <div>
-                <p className="label-upper text-[#66B159] mb-6">Start Today - It's Free</p>
+                <p className="cta-depth-label label-upper text-[#66B159] mb-6"><span aria-hidden="true" className="cta-depth-beacon" />Start Today - It's Free</p>
                 <h2 className="headline text-ink mb-5">
                   More bookings.
                   <br />
@@ -80,8 +82,8 @@ export function HomeCTA() {
                   animate={inView ? { opacity: 1, x: 0 } : {}}
                   transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1], delay: i * 0.08 + 0.18 }}
                 >
-                  <div className="w-9 h-9 rounded-lg surface-accent flex items-center justify-center flex-shrink-0 text-[#66B159] text-sm">
-                    {p.icon}
+                  <div aria-hidden="true" className="cta-depth-icon w-9 h-9 rounded-lg surface-accent flex items-center justify-center flex-shrink-0 text-[#66B159] text-sm" style={{ animationDelay: `${i * 0.5}s` }}>
+                    <span>{p.icon}</span>
                   </div>
                   <div>
                     <p className="font-sans font-semibold text-ink text-sm mb-1">{p.heading}</p>

@@ -45,15 +45,22 @@ const services = [
 
 function ServiceCard({ service }: { service: typeof services[0] }) {
   return (
-    <div className="group">
-      <Link href={service.href} className="block">
+    <div className="service-depth-group group">
+      <Link href={service.href} className="service-depth-link block rounded-2xl">
         <div
-          className="surface rounded-2xl p-6 md:p-8"
+          className="service-depth-card surface rounded-2xl p-6 md:p-8"
         >
           <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
             {/* Left */}
             <div className="flex-1 min-w-0">
-              <p className="label-upper text-[#66B159] mb-4">{service.tag}</p>
+              <div className="mb-4 flex items-center gap-3">
+                <span aria-hidden="true" className="service-depth-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                    {service.href === '/onboarding' ? <><path d="M5 21V5l7-3 7 3v16M3 21h18M10 21v-5h4v5" /><path d="M9 7h1m4 0h1M9 11h1m4 0h1" /></> : <><path d="M4 4v16h16M8 15l4-5 4 2 5-7" /><path d="M17 5h4v4" /></>}
+                  </svg>
+                </span>
+                <p className="label-upper text-[#66B159]">{service.tag}</p>
+              </div>
               <h2
                 className="text-ink mb-4 whitespace-pre-line text-4xl md:text-5xl font-bold leading-tight tracking-tighter"
               >
@@ -89,7 +96,7 @@ function ServiceCard({ service }: { service: typeof services[0] }) {
             {/* Right - measurable service snapshot */}
             <div className="grid grid-cols-1 gap-3 self-stretch sm:grid-cols-2 lg:grid-cols-1">
               {/* Metric card */}
-              <div className="surface-accent rounded-xl px-5 py-5">
+              <div className="service-depth-metric surface-accent rounded-xl px-5 py-5">
                 <p className="label-upper text-[#66B159] mb-2">{service.metric.label}</p>
                 <p className="text-ink font-sans font-bold tracking-tight leading-none text-5xl mb-1">
                   {service.metric.value}
@@ -97,7 +104,7 @@ function ServiceCard({ service }: { service: typeof services[0] }) {
                 <p className="text-ghost text-xs font-sans">{service.metric.sub}</p>
               </div>
 
-              <div className="surface-raised flex h-full flex-col rounded-xl px-5 py-4">
+              <div className="service-depth-snapshot surface-raised flex h-full flex-col rounded-xl px-5 py-4">
                 <p className="label-upper mb-2 text-ghost">Service snapshot</p>
                 <dl className="flex flex-1 flex-col justify-center divide-y divide-zinc-700/70">
                   {service.snapshot.map((item) => (

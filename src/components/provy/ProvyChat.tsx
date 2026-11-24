@@ -78,7 +78,7 @@ export default function ProvyChat({ onClose }: { onClose: () => void }) {
     aria-labelledby="provy-title"
     tabIndex={-1}
     onKeyDown={(event) => { if (event.key === 'Escape') { event.stopPropagation(); onClose() } }}
-    className="fixed bottom-[calc(max(1rem,env(safe-area-inset-bottom))+6.5rem)] right-3 z-[80] flex max-h-[calc(100dvh-9rem)] w-[calc(100%-1.5rem)] max-w-sm flex-col overflow-hidden rounded-2xl border border-[#66B159]/40 bg-zinc-950 text-ink shadow-[0_20px_80px_rgba(0,0,0,0.6)] outline-none md:right-6"
+    className="fixed bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+3.75rem)] right-3 z-[80] flex max-h-[min(75dvh,calc(100dvh-env(safe-area-inset-bottom)-5rem))] w-[calc(100%-1.5rem)] max-w-sm flex-col overflow-hidden rounded-2xl border border-[#66B159]/40 bg-zinc-950 text-ink shadow-[0_20px_80px_rgba(0,0,0,0.6)] outline-none md:bottom-[calc(max(1rem,env(safe-area-inset-bottom))+6.5rem)] md:right-6 md:max-h-[calc(100dvh-9rem)]"
   >
     <header className="flex shrink-0 items-center gap-3 border-b border-zinc-800 bg-[#66B159]/10 p-4">
       <Image src="/provy.png" alt="" width={48} height={48} sizes="48px" className="h-12 w-12 object-contain" />
