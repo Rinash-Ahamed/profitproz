@@ -9,7 +9,6 @@ export function getOtaLogos(): OtaLogo[] {
   let filenames: string[] = [];
 
   try {
-    // Read the directory synchronously. This runs on the server during build/SSR.
     filenames = fs.readdirSync(otaDirectory);
   } catch (error) {
     console.error('Error reading OTA logos directory:', error);
@@ -17,15 +16,13 @@ export function getOtaLogos(): OtaLogo[] {
   }
 
   const logos = filenames
-    .filter(filename => /\.(png|jpe?g|webp|svg)$/i.test(filename)) // Filter for common image file extensions
+    .filter(filename => /\.(png|jpe?g|webp|svg)$/i.test(filename))
     .map(filename => {
       const nameWithoutExt = path.parse(filename).name;
       let alt = nameWithoutExt;
 
-      // Capitalize the first letter of the entire string
       alt = alt.charAt(0).toUpperCase() + alt.slice(1);
 
-      // Specific overrides for common OTA names to ensure correct capitalization/formatting
       if (alt.toLowerCase() === 'mmt') alt = 'MakeMyTrip';
       if (alt.toLowerCase() === 'goibibo') alt = 'Goibibo';
       if (alt.toLowerCase() === 'yatra') alt = 'Yatra';
@@ -42,7 +39,6 @@ export function getOtaLogos(): OtaLogo[] {
       };
     });
 
-  // Sort logos alphabetically by alt text for consistent order
   logos.sort((a, b) => a.alt.localeCompare(b.alt));
 
   return logos;

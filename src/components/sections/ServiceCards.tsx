@@ -51,7 +51,6 @@ function ServiceCard({ service }: { service: typeof services[0] }) {
           className="service-depth-card surface rounded-2xl p-6 md:p-8"
         >
           <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
-            {/* Left */}
             <div className="flex-1 min-w-0">
               <div className="mb-4 flex items-center gap-3">
                 <span aria-hidden="true" className="service-depth-icon">
@@ -68,7 +67,6 @@ function ServiceCard({ service }: { service: typeof services[0] }) {
               </h2>
               <p className="text-sub text-sm leading-relaxed max-w-lg mb-6">{service.description}</p>
 
-              {/* Feature list */}
               <div className="space-y-2.5 mb-6">
                 {service.features.map((f) => {
                   const [bold, rest] = f.split(' - ')
@@ -84,7 +82,6 @@ function ServiceCard({ service }: { service: typeof services[0] }) {
                 })}
               </div>
 
-              {/* Arrow CTA */}
               <div className="inline-flex items-center gap-2 text-[#66B159] text-sm font-sans font-medium">
                 <span>Explore {service.title.replace('\n', ' ')}</span>
                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" className="transition-transform duration-300 group-hover:translate-x-1">
@@ -93,9 +90,7 @@ function ServiceCard({ service }: { service: typeof services[0] }) {
               </div>
             </div>
 
-            {/* Right - measurable service snapshot */}
             <div className="grid grid-cols-1 gap-3 self-stretch sm:grid-cols-2 lg:grid-cols-1">
-              {/* Metric card */}
               <div className="service-depth-metric surface-accent rounded-xl px-5 py-5">
                 <p className="label-upper text-[#66B159] mb-2">{service.metric.label}</p>
                 <p className="text-ink font-sans font-bold tracking-tight leading-none text-5xl mb-1">
@@ -128,7 +123,6 @@ export function ServiceCards() {
     <section
       className="pt-6 pb-16 md:pt-8 md:pb-20 px-6 md:px-10 max-w-6xl mx-auto"
     >
-      {/* Section label */}
       <div className="mb-8 md:mb-10">
         <h2 className="headline text-ink">
           What We Offer? <span className="text-[#66B159]">Discover Our Services</span>

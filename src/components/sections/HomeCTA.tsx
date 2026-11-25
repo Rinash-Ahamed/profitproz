@@ -28,7 +28,6 @@ export function HomeCTA() {
         <div className="cta-depth-panel surface rounded-2xl overflow-hidden" data-active={active}>
           <div className="grid grid-cols-1 lg:grid-cols-2">
 
-            {/* Left - text */}
             <div className="p-8 md:p-10 flex flex-col justify-between">
               <div>
                 <p className="cta-depth-label label-upper text-[#66B159] mb-6"><span aria-hidden="true" className="cta-depth-beacon" />Start Today - It's Free</p>
@@ -61,7 +60,6 @@ export function HomeCTA() {
                 </div>
               </div>
 
-              {/* Trust signals */}
               <div className="flex flex-wrap gap-x-6 gap-y-2 mt-8 pt-6 border-t border-zinc-800">
                 {['100+ hotels onboarded', '₹40Lakhs+ revenue managed', '99.9% client retention'].map((t) => (
                   <div key={t} className="flex items-center gap-2">
@@ -72,7 +70,6 @@ export function HomeCTA() {
               </div>
             </div>
 
-            {/* Right - three points */}
             <div className="border-t lg:border-t-0 lg:border-l border-zinc-800 p-8 md:p-10 flex flex-col justify-center gap-6">
               {points.map((p, i) => (
                 <motion.div

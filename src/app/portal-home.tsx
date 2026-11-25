@@ -457,7 +457,6 @@ export function PortalHome({ user, version, title, description }: PortalHomeProp
       if (data.initialPassword) {
         await promptAction({ title: 'Employee created', message: 'Copy this one-time temporary password and share it through a secure channel.', label: 'Temporary password', initialValue: data.initialPassword, readOnly: true, copyable: true, confirmLabel: 'Done', cancelLabel: null })
       }
-      // Refresh staff list with the new record from the API response
       setStaffList((prev) => [...prev, data.staff].sort((a, b) => (a.name || '').localeCompare(b.name || '')))
       setStaffSubTab('all')
       setOfferStaff(data.staff)
@@ -473,7 +472,6 @@ export function PortalHome({ user, version, title, description }: PortalHomeProp
       return
     }
 
-    // For now, a global loader is acceptable. A row-specific loader would be a UX enhancement.
     setLoading(true)
     setError('')
     setMessage('')
@@ -1114,7 +1112,6 @@ export function PortalHome({ user, version, title, description }: PortalHomeProp
           </h1>
           {description ? <p className="mt-5 max-w-2xl text-base leading-7 text-sub">{description}</p> : null}
 
-          {/* Mobile nav tabs */}
           {user.role === 'admin' && (
             <div className="relative mt-8 xl:hidden" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setIsAdminMobileMenuOpen(false) }}>
               <button type="button" onClick={() => setIsAdminMobileMenuOpen((open) => !open)} aria-expanded={isAdminMobileMenuOpen} aria-haspopup="menu" className="surface flex h-12 w-full items-center justify-between rounded-xl border border-zinc-700 px-4 text-left shadow-lg shadow-black/20">
@@ -1430,10 +1427,10 @@ export function PortalHome({ user, version, title, description }: PortalHomeProp
                             <label className="block"><span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-wider text-sub">Payment status</span>
                             <select value={expensePaymentFilter} onChange={(event) => setExpensePaymentFilter(event.target.value as typeof expensePaymentFilter)} className="h-10 w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 text-sm text-ink focus:border-[#66B159] focus:outline-none"><option value="all">All payment statuses</option><option value="paid">Paid</option><option value="unpaid">Unpaid</option></select>
                             </label>
-                            <label className="block"><span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-wider text-sub">Paid on — from (IST)</span>
+                            <label className="block"><span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-wider text-sub">Paid on - from (IST)</span>
                               <DatePickerInput value={expensePaidFrom} onChange={setExpensePaidFrom} max={expensePaidTo || undefined} className="h-10 w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 text-sm text-ink focus:border-[#66B159] focus:outline-none" />
                             </label>
-                            <label className="block"><span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-wider text-sub">Paid on — to (IST)</span>
+                            <label className="block"><span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-wider text-sub">Paid on - to (IST)</span>
                               <DatePickerInput value={expensePaidTo} onChange={setExpensePaidTo} min={expensePaidFrom || undefined} className="h-10 w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 text-sm text-ink focus:border-[#66B159] focus:outline-none" />
                             </label>
                             <div className="flex items-end"><PortalActionButton disabled={!hasExpenseFilters} onClick={() => { setExpensePersonSearch(''); setExpenseMonthFilter(''); setExpensePaymentFilter('all'); setExpensePaidFrom(''); setExpensePaidTo('') }} className="h-10 w-full justify-center rounded-lg border border-zinc-700 px-3 text-sm text-sub hover:text-ink disabled:opacity-40"><XCircle className="h-4 w-4" aria-hidden="true" />Clear filters</PortalActionButton></div>

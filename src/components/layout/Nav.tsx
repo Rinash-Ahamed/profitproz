@@ -18,7 +18,6 @@ export function Nav() {
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
   const path = usePathname()
-  const [hash, setHash] = useState('')
   const { scrollY } = useScroll()
 
   useMotionValueEvent(scrollY, 'change', (latest) => {
@@ -26,16 +25,6 @@ export function Nav() {
   })
 
   useEffect(() => { setOpen(false) }, [path])
-
-  useEffect(() => {
-    const onHashChange = () => {
-      setHash(window.location.hash)
-    }
-    onHashChange() // Set initial hash on component mount
-
-    window.addEventListener('hashchange', onHashChange, { passive: true })
-    return () => window.removeEventListener('hashchange', onHashChange)
-  }, [])
 
   return (
     <motion.header
@@ -51,39 +40,18 @@ export function Nav() {
             : 'bg-transparent border-b border-transparent'
         }`}
       >
-        {/* Logo */}
         <Link href="/" className="group flex flex-shrink-0 items-center lg:justify-self-start">
           <Image src="/profitpro.png" alt="ProfitPro logo" width={320} height={320} className="h-14 md:h-20 w-auto object-contain" />
         </Link>
 
-        {/* Desktop links */}
           <nav className="hidden items-center gap-1 lg:flex lg:justify-self-center">
             {links.map((l) => {
-              const isExternal = l.href.startsWith('http')
-              let isActive = path === l.href
-              if (l.href === '/') {
-                // Home remains active when viewing an anchored homepage section.
-                isActive = path === '/'
-              } else if (l.href.startsWith('/#')) {
-                // Hash links are active if on root and hash matches
-                isActive = path === '/' && hash === l.href.substring(1)
-              }
-              return isExternal ? (
-                <a
-                  key={l.href}
-                  href={l.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-3.5 py-2 rounded-lg text-sm font-sans transition-colors duration-200 text-sub hover:text-ink"
-                >
-                  {l.label}
-                </a>
-              ) : (
+              const isActive = path === l.href
+              return (
                 <Link
                   key={l.href}
                   href={l.href}
                   aria-current={isActive ? 'page' : undefined}
-                  onClick={l.href === '/' ? () => setHash('') : undefined}
                   className={`px-3.5 py-2 rounded-lg text-sm font-sans transition-colors duration-200 ${
                     isActive ? 'text-ink' : 'text-sub hover:text-ink'
                   }`}
@@ -95,7 +63,6 @@ export function Nav() {
           </nav>
 
           <div className="flex items-center gap-3 lg:justify-self-end">
-            {/* Login */}
             <Link
               href="/login"
               className="group hidden lg:flex items-center gap-2 bg-[#66B159] hover:bg-[#73bd66] text-[#FFFCFC] text-xs font-sans font-semibold px-4 py-2 rounded-lg transition-colors duration-200"
@@ -106,7 +73,6 @@ export function Nav() {
               </svg>
             </Link>
 
-            {/* Mobile toggle */}
             <button
               className="lg:hidden w-8 h-8 flex flex-col items-center justify-center gap-1.5"
               onClick={() => setOpen(!open)}
@@ -126,7 +92,6 @@ export function Nav() {
         </div>
       </div>
 
-      {/* Mobile drawer */}
       <AnimatePresence>
         {open && (
           <motion.div
@@ -138,37 +103,13 @@ export function Nav() {
           >
             <div className="p-3 flex flex-col gap-0.5">
               {links.map((l) => {
-                const isExternal = l.href.startsWith('http')
-                let isActive = path === l.href
-                if (l.href === '/') {
-                  // Home remains active when viewing an anchored homepage section.
-                  isActive = path === '/'
-                } else if (l.href.startsWith('/#')) {
-                  // Hash links are active if on root and hash matches
-                  isActive = path === '/' && hash === l.href.substring(1)
-                }
-                return isExternal ? (
-                  <a
-                    key={l.href}
-                    href={l.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => setOpen(false)}
-                    className="px-3.5 py-3 rounded-lg text-sm font-sans transition-colors duration-150 text-sub hover:text-ink"
-                  >
-                    {l.label}
-                  </a>
-                ) : (
+                const isActive = path === l.href
+                return (
                   <Link
                     key={l.href}
                     href={l.href}
                     aria-current={isActive ? 'page' : undefined}
-                    onClick={() => {
-                      setOpen(false)
-                      if (l.href === '/') {
-                        setHash('')
-                      }
-                    }}
+                    onClick={() => setOpen(false)}
                     className={`px-3.5 py-3 rounded-lg text-sm font-sans transition-colors duration-150 ${
                       isActive ? 'text-ink' : 'text-sub hover:text-ink'
                     }`}

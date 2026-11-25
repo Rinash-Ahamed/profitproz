@@ -4,7 +4,6 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useInView } from '@/hooks/useInView'
 import { ease } from '@/lib/utils'
 
-/* ── Form state types ───────────────────────────────── */
 type FormData = {
   name: string
   email: string
@@ -114,7 +113,6 @@ export function ContactForm() {
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.5, ease: ease.out }}
               >
-                {/* Animated checkmark */}
                 <motion.div
                   className="w-16 h-16 rounded-full surface-accent flex items-center justify-center mb-6"
                   initial={{ scale: 0 }}
@@ -160,7 +158,6 @@ export function ContactForm() {
                 <p className="text-sub text-sm mb-6">Fill in your details and we'll prepare a personalised assessment.</p>
 
                 <div className="space-y-5">
-                  {/* Row 1 */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <div className="flex justify-between items-center mb-2">
@@ -189,7 +186,6 @@ export function ContactForm() {
                     </div>
                   </div>
 
-                  {/* Row 2 */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <div className="flex justify-between items-center mb-2">
@@ -216,7 +212,6 @@ export function ContactForm() {
                     </div>
                   </div>
 
-                  {/* Hotel name */}
                   <div>
                     <div className="flex justify-between items-center mb-2">
                       <label className="label-upper text-ghost">Hotel Name *</label>
@@ -231,7 +226,6 @@ export function ContactForm() {
                     />
                   </div>
 
-                  {/* Service */}
                   <div>
                     <div className="flex justify-between items-center mb-2">
                       <label className="label-upper text-ghost">What do you need? *</label>
@@ -246,7 +240,6 @@ export function ContactForm() {
                     </select>
                   </div>
 
-                  {/* Message */}
                   <div>
                     <label className="label-upper text-ghost block mb-2">Anything else?</label>
                     <textarea
@@ -258,7 +251,6 @@ export function ContactForm() {
                     />
                   </div>
 
-                  {/* Submit */}
                   {formError && (
                     <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
                       {formError}

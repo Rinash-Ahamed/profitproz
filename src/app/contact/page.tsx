@@ -3,7 +3,6 @@ import { Footer } from '@/components/layout/Footer'
 import { ContactForm } from './ContactForm'
 import { FAQ } from './FAQ'
 
-/* ── Contact info cards ─────────────────────────────── */
 const contactCards = [
   {
     icon: (
@@ -47,9 +46,7 @@ export default function ContactPage() {
     <div className="min-h-[100dvh] bg-zinc-1000">
       <Nav />
 
-      {/* ── HERO ────────────────────────────────────── */}
       <section className="relative pt-28 pb-12 px-6 md:px-10 max-w-6xl mx-auto overflow-hidden">
-        {/* Subtle animated background */}
         <div
           className="absolute inset-0 -z-10 pointer-events-none"
           style={{
@@ -66,7 +63,6 @@ export default function ContactPage() {
             <span className="label-upper text-sub">Contact Us</span>
           </div>
 
-          {/* Staggered headline */}
           <div className="mb-5">
             <h1 className="headline text-ink">
               Let's grow your <span className="text-[#66B159]">hotel revenue.</span>
@@ -78,7 +74,6 @@ export default function ContactPage() {
           </p>
         </div>
 
-        {/* Contact info cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-8">
           {contactCards.map((c) => {
             const Inner = (
@@ -103,10 +98,8 @@ export default function ContactPage() {
 
       </section>
 
-      {/* ── FORM + SIDEBAR ──────────────────────────── */}
       <ContactForm />
 
-      {/* ── FAQ ─────────────────────────────────────── */}
       <FAQ />
 
       <Footer />

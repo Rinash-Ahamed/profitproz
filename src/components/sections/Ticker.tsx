@@ -1,5 +1,5 @@
 'use client'
-/* eslint-disable @next/next/no-img-element -- OTA logos intentionally use intrinsic img sizing in the continuous ticker. */
+/* eslint-disable @next/next/no-img-element -- OTA logos use intrinsic sizing in the ticker. */
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useReducedMotion } from 'framer-motion'
 import { useVisibleActivity } from '@/hooks/useVisibleActivity'

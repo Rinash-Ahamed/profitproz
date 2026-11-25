@@ -50,7 +50,7 @@ let localCalls = 0
 let unavailableUntil = 0
 let lastWarningAt = 0
 
-/** Lightweight per-instance protection. State is bounded and expires automatically. */
+/** Per-instance token buckets; storage is bounded and entries expire. */
 function consumeLocal(buckets: RateLimitBucket[], now = Date.now()): RateLimitResult {
   if (++localCalls % 64 === 0 || localBuckets.size >= 5000) {
     for (const [key, value] of localBuckets) if (value.expiresAt <= now) localBuckets.delete(key)
@@ -71,19 +71,40 @@ function consumeLocal(buckets: RateLimitBucket[], now = Date.now()): RateLimitRe
   }
 }
 
+/** Read-only probe: does not consume budgets or create Redis keys. */
+export async function checkRateLimitStoreHealth(): Promise<'memory' | 'redis'> {
+  if (!process.env.RATE_LIMIT_STORE || process.env.RATE_LIMIT_STORE === 'memory') return 'memory'
+  if (process.env.RATE_LIMIT_STORE !== 'redis') throw new Error('Invalid rate limit store selection')
+  const { url, token } = redisConnection()
+  const response = await fetch(url, {
+    method: 'POST', cache: 'no-store', signal: AbortSignal.timeout(1500),
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(['PING']),
+  })
+  if (!response.ok) throw new Error('Rate limit store unavailable')
+  const body = await response.json() as { result?: unknown; error?: unknown }
+  if (body.error || body.result !== 'PONG') throw new Error('Invalid rate limit store response')
+  return 'redis'
+}
+
+function redisConnection() {
+  const endpoint = process.env.RATE_LIMIT_REDIS_REST_URL || process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL
+  const token = process.env.RATE_LIMIT_REDIS_REST_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN
+  if (!endpoint || !token) throw new Error('Rate limit store not configured')
+  const url = new URL(endpoint)
+  const localTest = process.env.RATE_LIMIT_LOCAL_TEST === '1' && process.env.VERCEL !== '1' && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)
+  if ((url.protocol !== 'https:' && !(localTest && url.protocol === 'http:')) || url.username || url.password || url.search || url.hash) throw new Error('Invalid rate limit store URL')
+  return { url, token }
+}
+
 export async function consumeRateLimit(buckets: RateLimitBucket[]): Promise<RateLimitResult> {
   // Default to local protection in every environment; Redis is explicit opt-in.
   // Existing or unrelated Redis environment variables must not break login.
   if (!process.env.RATE_LIMIT_STORE || process.env.RATE_LIMIT_STORE === 'memory') return consumeLocal(buckets)
   if (process.env.RATE_LIMIT_STORE !== 'redis') throw new Error('Invalid rate limit store selection')
-  const endpoint = process.env.RATE_LIMIT_REDIS_REST_URL || process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL
-  const token = process.env.RATE_LIMIT_REDIS_REST_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN
   if (Date.now() < unavailableUntil) throw new Error('Rate limit store unavailable')
   try {
-    if (!endpoint || !token) throw new Error('Rate limit store not configured')
-    const url = new URL(endpoint)
-    const localTest = process.env.RATE_LIMIT_LOCAL_TEST === '1' && process.env.VERCEL !== '1' && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)
-    if ((url.protocol !== 'https:' && !(localTest && url.protocol === 'http:')) || url.username || url.password || url.search || url.hash) throw new Error('Invalid rate limit store URL')
+    const { url, token } = redisConnection()
     const response = await fetch(url, {
       method: 'POST', cache: 'no-store', signal: AbortSignal.timeout(1500),
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },

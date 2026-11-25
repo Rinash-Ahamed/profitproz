@@ -38,9 +38,7 @@ export async function cachedTabFetch(url: string, init?: RequestInit) {
   const response = await authenticatedFetch(url, { ...init, cache: 'no-store' })
   init?.signal?.throwIfAborted()
   if (response.ok && generation === cacheGeneration) {
-    // A cloned fetch Response still shares the original request's abort signal.
-    // Materialize its body before caching so cancelling an obsolete date/filter
-    // request cannot invalidate a later cache hit.
+    // Detach the cached body so aborting this request cannot invalidate cache hits.
     const cachedResponse = await detachResponse(response)
     init?.signal?.throwIfAborted()
     if (tabResponses.size >= 40) tabResponses.delete(tabResponses.keys().next().value!)
@@ -81,8 +79,7 @@ export async function authenticatedFetch(input: RequestInfo | URL, init?: Reques
     }
   }
 
-  // Each consumer receives its own response body even when the network request
-  // was coalesced with another simultaneous GET.
+  // Coalesced requests still need a separate response body per consumer.
   const response = (await request).clone()
   if (response.status === 429) {
     const seconds = Number(response.headers.get('Retry-After'))

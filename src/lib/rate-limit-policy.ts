@@ -12,11 +12,13 @@ const policies = {
   invoice: { name: 'invoice-generate', limit: 20, windowSeconds: 60 },
   credentialRead: { name: 'credential-read', limit: 20, windowSeconds: 60 },
   report: { name: 'report', limit: 60, windowSeconds: 60 },
+  health: { name: 'health', limit: 6, windowSeconds: 60 },
 } satisfies Record<string, RateLimitPolicy>
 
-/** Closed by default: new routes automatically inherit the read/write budgets. */
+/** New routes inherit the default read/write budgets. */
 export function getRateLimitPolicy(pathname: string, method: string): RateLimitPolicy {
   const write = !['GET', 'HEAD', 'OPTIONS'].includes(method.toUpperCase())
+  if (pathname === '/api/admin/health') return policies.health
   if (write && pathname === '/api/login') return policies.login
   if (write && pathname === '/api/login/mfa') return policies.mfa
   if (write && pathname === '/api/submit-contact') return policies.contact

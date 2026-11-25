@@ -1,9 +1,9 @@
 import type { WorkSessionRecord } from '@/lib/firestore'
 
 export function formatWorkTime(value?: string) {
-  if (!value) return '—'
+  if (!value) return '-'
   const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? '—' : date.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
+  return Number.isNaN(date.getTime()) ? '-' : date.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
 }
 
 export function formatWorkDuration(minutes: number) {

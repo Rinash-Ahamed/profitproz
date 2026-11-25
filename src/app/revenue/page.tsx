@@ -5,8 +5,11 @@ import { useInView } from '@/hooks/useInView'
 import { useCounter } from '@/hooks/useCounter'
 import { formatNumber } from '@/lib/utils'
 import Link from 'next/link'
+import { ServiceSculpture } from '@/components/sections/ServiceSculpture'
+import sculpture from '@/components/sections/ServiceSculpture.module.css'
+import timeline from '@/components/sections/RevenueTimeline.module.css'
+import { useEffect, useState, type CSSProperties } from 'react'
 
-/* ── Services ───────────────────────────────────────── */
 const services = [
   {
     title: 'Dynamic Pricing Engine',
@@ -40,7 +43,6 @@ const services = [
   },
 ]
 
-/* ── Process ────────────────────────────────────────── */
 const process = [
   {
     week: 'Week 1',
@@ -83,14 +85,20 @@ function KPI({ pre, n, suf, label, active }: { pre: string; n: number; suf: stri
 
 export default function RevenuePage() {
   const kpi   = useInView(0.2)
+  const flow = useInView<HTMLDivElement>(0.1, false)
+  const [pageVisible, setPageVisible] = useState(true)
+  useEffect(() => {
+    const update = () => setPageVisible(!document.hidden)
+    update()
+    document.addEventListener('visibilitychange', update)
+    return () => document.removeEventListener('visibilitychange', update)
+  }, [])
 
   return (
     <div className="min-h-[100dvh] bg-zinc-1000">
       <Nav />
 
-      {/* ── HERO ─────────────────────────────────────── */}
       <section className="relative pt-28 pb-12 px-6 md:px-10 max-w-6xl mx-auto overflow-hidden">
-        {/* Subtle animated background */}
         <div
           className="absolute inset-0 -z-10 pointer-events-none"
           style={{
@@ -100,7 +108,8 @@ export default function RevenuePage() {
             backgroundRepeat: 'no-repeat',
           }}
         />
-        <div>
+        <div className={sculpture.heroGrid}>
+        <div className={sculpture.heroCopy}>
           <div className="flex items-center gap-3 mb-6">
             <div className="w-2 h-2 rounded-full bg-[#66B159] pulse-dot" />
             <span className="label-upper text-sub">Revenue Management</span>
@@ -121,9 +130,10 @@ export default function RevenuePage() {
             </Link>
           </div>
         </div>
+        <ServiceSculpture variant="revenue" />
+        </div>
       </section>
 
-      {/* ── KPIs ─────────────────────────────────────── */}
       <section ref={kpi.ref as React.RefObject<HTMLElement>} className="px-6 md:px-10 pb-12 max-w-6xl mx-auto">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <KPI pre="+" n={38} suf="%" label="Average RevPAR uplift" active={kpi.inView} />
@@ -132,7 +142,6 @@ export default function RevenuePage() {
         </div>
       </section>
 
-      {/* ── SERVICES ─────────────────────────────────── */}
       <section className="px-6 md:px-10 py-16 max-w-6xl mx-auto border-t border-zinc-800">
         <div className="mb-8">
           <p className="label-upper text-sub mb-3">What's Included</p>
@@ -143,7 +152,7 @@ export default function RevenuePage() {
           {services.map((s) => (
             <div
               key={s.title}
-              className="surface rounded-xl p-7 cursor-default group flex flex-col"
+              className={`${sculpture.depthCard} surface rounded-xl p-7 cursor-default group flex flex-col`}
             >
               <h3 className="font-sans font-semibold text-ink text-sm mb-3">{s.title}</h3>
               <p className="text-sub text-xs leading-relaxed mb-5 flex-1">{s.description}</p>
@@ -156,36 +165,32 @@ export default function RevenuePage() {
         </div>
       </section>
 
-      {/* ── PROCESS ──────────────────────────────────── */}
       <section className="px-6 md:px-10 pb-16 max-w-4xl mx-auto">
         <div className="mb-8">
           <p className="label-upper text-sub mb-3">How It Works</p>
           <h2 className="headline text-ink">Audit to performance in <span className="text-[#66B159]">three weeks.</span></h2>
         </div>
-        <div className="relative">
-          <div className="absolute left-[19px] top-5 bottom-5 w-px bg-zinc-800" />
-          <div className="space-y-9">
-            {process.map((p) => (
-              <div key={p.title} className="flex gap-6">
-                <div className="relative z-10 w-10 h-10 rounded-full surface flex items-center justify-center flex-shrink-0">
-                  <div
-                    className="w-2.5 h-2.5 rounded-full bg-[#66B159]"
-                  />
+        <div ref={flow.ref} className={timeline.timeline} data-active={flow.inView && pageVisible}>
+            {process.map((p, index) => (
+              <div key={p.title} className={timeline.step} style={{ '--step-delay': `${index * 1.6}s` } as CSSProperties}>
+                {index < process.length - 1 && (
+                  <div className={timeline.connector} aria-hidden="true"><span className={timeline.packet} /></div>
+                )}
+                <div className={timeline.node} aria-hidden="true">
+                  <div className={timeline.dot} />
                 </div>
-                <div className="pt-2 pb-2">
-                  <div className="flex items-center gap-3 mb-1.5">
+                <div className={timeline.content}>
+                  <div className={timeline.heading}>
                     <p className="font-sans font-semibold text-ink text-sm">{p.title}</p>
-                    <span className="label-upper text-ghost border border-zinc-700 px-2 py-0.5 rounded-md">{p.week}</span>
+                    <span className={timeline.badge}>{p.week}</span>
                   </div>
                   <p className="text-sub text-sm leading-relaxed">{p.description}</p>
                 </div>
               </div>
             ))}
-          </div>
         </div>
       </section>
 
-      {/* ── CTA ──────────────────────────────────────── */}
       <section className="px-6 md:px-10 pb-16 max-w-6xl mx-auto">
         <div
           className="surface rounded-2xl p-8 md:p-12 text-center"

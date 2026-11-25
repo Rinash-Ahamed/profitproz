@@ -1,6 +1,6 @@
 {
   "name": "profitpro",
-  "version": "1.4.45",
+  "version": "1.4.56",
   "private": true,
   "scripts": {
     "version:patch": "npm version patch --no-git-tag-version",
@@ -16,7 +16,6 @@
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
-    "@vercel/analytics": "^2.0.1",
     "firebase-admin": "^14.1.0",
     "framer-motion": "^12.23.24",
     "html2canvas": "^1.4.1",

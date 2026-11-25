@@ -12,7 +12,7 @@ function hashIdentity(value: string) {
   return createHmac('sha256', secret || 'profitpro-local-dev-secret').update(value).digest('hex')
 }
 
-/** Account budget spans IPs and instances; all attempts count, not just failures. */
+/** Count every login attempt across IPs; cross-instance limits require Redis. */
 export async function limitLoginAccount(email: string): Promise<NextResponse | null> {
   try {
     const environment = process.env.VERCEL_ENV || process.env.NODE_ENV || 'development'

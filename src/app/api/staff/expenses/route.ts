@@ -7,7 +7,6 @@ import { requireStaffSession } from '@/lib/api-auth'
 import { parseDateOnly } from '@/lib/date-only'
 import { timedApiResponse } from '@/lib/api-timing'
 
-// Helper to centralize authentication and role checking for staff routes
 async function getAuthenticatedStaffUser(): Promise<SessionUser | NextResponse> {
   const user = await requireStaffSession()
 

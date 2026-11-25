@@ -1,7 +1,7 @@
 import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
 import { authConfig, verifyActiveSessionToken } from '@/lib/auth'
-import { listExpenses, listSalaries, listSalariesPage, listStaffAccounts, logAdminAction, saveSalary, toPublicStaff } from '@/lib/firestore'
+import { getStaffByEmail, listExpenses, listSalaries, listSalariesPage, listStaffAccounts, logAdminAction, saveSalary, toPublicStaff } from '@/lib/firestore'
 import { readPagination } from '@/lib/pagination'
 import { parsePayrollMonth } from '@/lib/payroll'
 
@@ -60,7 +60,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: 'Staff email and valid salary are required.' }, { status: 400 })
   }
 
-  const staff = (await listStaffAccounts()).find((record) => record.email === staffEmail)
+  const staff = await getStaffByEmail(staffEmail)
 
   if (!staff) {
     return NextResponse.json({ message: 'Staff member was not found.' }, { status: 404 })

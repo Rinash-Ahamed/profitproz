@@ -24,6 +24,30 @@ const transporter = nodemailer.createTransport({
 
 let deliveryQueue: Promise<unknown> = Promise.resolve()
 
+/** Verify SMTP without sending mail or using the delivery pool. */
+export async function checkMailHealth(): Promise<void> {
+  if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) throw new Error('MAIL_NOT_CONFIGURED')
+  const probe = nodemailer.createTransport({
+    host: process.env.SMTP_HOST,
+    port: smtpPort,
+    secure: smtpPort === 465,
+    requireTLS: smtpPort !== 465,
+    dnsTimeout: 2_000,
+    connectionTimeout: 2_000,
+    greetingTimeout: 2_000,
+    socketTimeout: 2_000,
+    tls: { rejectUnauthorized: true },
+    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+  })
+  const timeout = setTimeout(() => probe.close(), 3_000)
+  try {
+    await probe.verify()
+  } finally {
+    clearTimeout(timeout)
+    probe.close()
+  }
+}
+
 export async function sendMail(input: { fromName: string; to: string; replyTo?: string; subject: string; text: string; html: string }) {
   return transporter.sendMail({
     from: `"${input.fromName}" <${process.env.SMTP_FROM || 'admin@profitproz.com'}>`,

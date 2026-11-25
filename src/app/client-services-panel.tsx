@@ -49,16 +49,16 @@ function RevenueServiceCount({ activeCount, inactiveCount, loading }: { activeCo
     <div className="mt-3 grid grid-cols-2 divide-x divide-zinc-800">
       <div className="pr-4">
         <p className="text-xs font-medium text-sub">Active</p>
-        <p className="mt-1 text-2xl font-semibold text-[#66B159]">{loading ? '—' : activeCount.toLocaleString('en-IN')}</p>
+        <p className="mt-1 text-2xl font-semibold text-[#66B159]">{loading ? '-' : activeCount.toLocaleString('en-IN')}</p>
       </div>
       <div className="pl-4">
         <p className="text-xs font-medium text-sub">Inactive</p>
-        <p className="mt-1 text-2xl font-semibold text-ink">{loading ? '—' : inactiveCount.toLocaleString('en-IN')}</p>
+        <p className="mt-1 text-2xl font-semibold text-ink">{loading ? '-' : inactiveCount.toLocaleString('en-IN')}</p>
       </div>
     </div>
   </div>
 }
 
 function ServiceCount({ label, count, loading }: { label: string; count: number; loading: boolean }) {
-  return <div className="surface rounded-lg border border-zinc-800 px-5 py-4"><p className="text-xs font-medium uppercase tracking-wide text-ghost">{label}</p><p className="mt-2 text-2xl font-semibold text-ink">{loading ? '—' : count.toLocaleString('en-IN')}</p></div>
+  return <div className="surface rounded-lg border border-zinc-800 px-5 py-4"><p className="text-xs font-medium uppercase tracking-wide text-ghost">{label}</p><p className="mt-2 text-2xl font-semibold text-ink">{loading ? '-' : count.toLocaleString('en-IN')}</p></div>
 }

@@ -5,6 +5,8 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { ProvyLauncher } from '@/components/provy/ProvyLauncher'
 import { useRef } from 'react'
 import { useVisibleActivity } from '@/hooks/useVisibleActivity'
+import { Settings2 } from 'lucide-react'
+import { ANALYTICS_SETTINGS_EVENT } from '@/lib/google-analytics'
 
 const services = [
   { label: 'Revenue Management', href: '/revenue' },
@@ -26,11 +28,9 @@ export function Footer() {
   return (
     <>
     <footer ref={footerRef} className="border-t border-zinc-800">
-      {/* Main footer body */}
       <div className="max-w-6xl mx-auto px-6 md:px-10 pt-10 pb-8">
         <div className="grid grid-cols-2 gap-x-6 gap-y-8 md:gap-12 lg:grid-cols-4 lg:gap-8">
 
-          {/* Brand column */}
           <div className="col-span-2 md:col-span-1">
             <Link href="/" className="block mb-5">
               <motion.div
@@ -43,7 +43,6 @@ export function Footer() {
             <p className="text-sub text-sm leading-relaxed mb-6 max-w-[220px]">
               Hotel revenue management and full OTA distribution - handled end-to-end, so you earn more without the complexity.
             </p>
-            {/* Contact info */}
             <div className="space-y-2.5">
               <a href="mailto:support@profitproz.com" className="flex items-center gap-2.5 text-ghost hover:text-ink text-xs font-sans transition-colors duration-200">
                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" className="flex-shrink-0 text-[#66B159]">
@@ -68,7 +67,6 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Services column */}
           <div>
             <p className="label-upper text-sub mb-5">Services</p>
             <ul className="space-y-3">
@@ -82,7 +80,6 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Company column */}
           <div>
             <p className="label-upper text-sub mb-5">Company</p>
             <ul className="space-y-3">
@@ -96,7 +93,6 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Platforms column */}
           <div className="col-span-2 md:col-span-1">
             <p className="label-upper text-sub mb-5">OTA Platforms</p>
             <ul className="flex flex-nowrap gap-x-6 overflow-x-auto overscroll-x-contain pb-2 md:block md:overflow-visible md:pb-0 md:space-y-3">
@@ -110,15 +106,14 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Divider */}
         <div className="h-px bg-zinc-800 mt-8 mb-6" />
 
-        {/* Bottom bar */}
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-ghost text-xs font-sans">
             © 2026 ProfitPro. All rights reserved. · Turn Potential Into Profit.
           </p>
-          <div className="flex items-center gap-5">
+          <div className="flex flex-wrap items-center justify-center gap-5">
+            <button type="button" onClick={() => window.dispatchEvent(new Event(ANALYTICS_SETTINGS_EVENT))} className="inline-flex items-center gap-1.5 text-ghost hover:text-ink text-xs font-sans transition-colors"><Settings2 size={13} aria-hidden="true" />Analytics preferences</button>
             <Link href="/privacy-policy" className="text-ghost hover:text-ink text-xs font-sans transition-colors">Privacy Policy</Link>
             <span className="text-zinc-700">·</span>
             <Link href="/privacy-policy#terms-of-service" className="text-ghost hover:text-ink text-xs font-sans transition-colors">Terms of Service</Link>

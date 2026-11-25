@@ -7,12 +7,10 @@ export function useCounter(end: number, duration = 2, active = true) {
 
   useEffect(() => {
     if (!active) {
-      // If inactive, ensure the state is reset to 0 for the next time it becomes active.
       setVal(0)
       return
     }
 
-    // Animation logic runs only when active.
     let startTimestamp: number | null = null
     const ease = (t: number) => 1 - Math.pow(1 - t, 4)
 
@@ -35,6 +33,5 @@ export function useCounter(end: number, duration = 2, active = true) {
     }
   }, [end, duration, active])
 
-  // Return 0 immediately if not active to prevent showing a stale value on the way out.
   return active ? val : 0
 }

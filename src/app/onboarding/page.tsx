@@ -3,8 +3,9 @@ import { useState } from 'react'
 import { Nav } from '@/components/layout/Nav'
 import { Footer } from '@/components/layout/Footer'
 import Link from 'next/link'
+import { ServiceSculpture } from '@/components/sections/ServiceSculpture'
+import sculpture from '@/components/sections/ServiceSculpture.module.css'
 
-/* ── Journey stages ─────────────────────────────────── */
 const stages = [
   {
     day: 'Day 1',
@@ -59,7 +60,6 @@ export default function OnboardingPage() {
     <div className="min-h-[100dvh] bg-zinc-1000">
       <Nav />
 
-      {/* ── HERO ─────────────────────────────────────── */}
       <section className="relative pt-28 pb-12 px-6 md:px-10 max-w-6xl mx-auto overflow-hidden">
         <div
           className="absolute inset-0 -z-10 pointer-events-none"
@@ -70,7 +70,8 @@ export default function OnboardingPage() {
             backgroundRepeat: 'no-repeat',
           }}
         />
-        <div>
+        <div className={sculpture.heroGrid}>
+        <div className={sculpture.heroCopy}>
           <div className="flex items-center gap-3 mb-6">
             <div className="w-2 h-2 rounded-full bg-[#66B159] pulse-dot" />
             <span className="label-upper text-sub">Hotel Onboarding</span>
@@ -82,14 +83,13 @@ export default function OnboardingPage() {
             Most hotels spend 2 to 4 months getting their OTA setup right. We do it completely, correctly, and across every major OTA - in just 3 days.
           </p>
 
-          {/* Three badges */}
           <div className="flex flex-wrap gap-3 mb-8">
             {[
               { label: 'Time to go live', value: '3 Days', sub: 'average across OTAs' },
               { label: 'Platforms covered', value: '7+ OTAs', sub: 'simultaneously, from day one' },
               { label: 'Hidden costs', value: 'None', sub: 'transparent pricing only' },
             ].map((b) => (
-              <div key={b.label} className="surface-accent rounded-xl px-5 py-4">
+              <div key={b.label} className={`${sculpture.depthCard} surface-accent rounded-xl px-5 py-4`}>
                 <p className="label-upper text-[#66B159] mb-1.5">{b.label}</p>
                 <p className="font-sans font-bold text-ink text-xl tracking-tight mb-0.5">{b.value}</p>
                 <p className="text-ghost text-xs font-sans">{b.sub}</p>
@@ -107,9 +107,10 @@ export default function OnboardingPage() {
             </Link>
           </div>
         </div>
+        <ServiceSculpture variant="onboarding" />
+        </div>
       </section>
 
-      {/* ── WHY IT'S HARD ────────────────────────────── */}
       <section className="px-6 md:px-10 pb-16 max-w-6xl mx-auto">
         <div
           className="surface rounded-2xl p-6 md:p-8"
@@ -149,14 +150,12 @@ export default function OnboardingPage() {
         </div>
       </section>
 
-      {/* ── JOURNEY ──────────────────────────────────── */}
       <section className="px-6 md:px-10 py-16 max-w-6xl mx-auto border-t border-zinc-800">
         <div className="mb-8">
           <p className="label-upper text-sub mb-3">The Process</p>
           <h2 className="headline text-ink">Three days <span className="text-[#66B159]">Step by step</span></h2>
         </div>
 
-        {/* Progress bar */}
         <div className="flex gap-1 mb-6">
           {stages.map((_, i) => (
             <button
@@ -169,7 +168,6 @@ export default function OnboardingPage() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
-          {/* Stage list */}
           <div className="lg:col-span-2 space-y-1">
             {stages.map((s, i) => (
               <button key={s.title} className={`w-full text-left px-4 py-3.5 rounded-xl flex items-center gap-3 transition-colors duration-200 ${active === i ? 'surface-accent' : 'hover:bg-zinc-900'}`}
@@ -187,9 +185,8 @@ export default function OnboardingPage() {
             ))}
           </div>
 
-          {/* Stage detail */}
           <div className="lg:col-span-3">
-            <div key={stage.title} className="surface-accent rounded-2xl p-6 h-full flex flex-col">
+            <div key={stage.title} className={`${sculpture.stageDetail} surface-accent rounded-2xl p-6 h-full flex flex-col`}>
                 <div className="flex items-start justify-between gap-4 mb-5">
                   <div>
                     <p className="label-upper text-[#66B159] mb-1.5">{stage.day}</p>
@@ -211,7 +208,6 @@ export default function OnboardingPage() {
                   ))}
                 </div>
 
-                {/* Deliverable */}
                 <div className="mt-auto pt-4 border-t border-zinc-800/60 flex items-center gap-2.5">
                   <div className="w-1.5 h-1.5 rounded-full bg-[#66B159] flex-shrink-0" />
                   <span className="text-[#66B159] text-xs font-sans font-medium">Deliverable: {stage.deliverable}</span>
@@ -229,7 +225,6 @@ export default function OnboardingPage() {
         </div>
       </section>
 
-      {/* ── CTA ──────────────────────────────────────── */}
       <section className="px-6 md:px-10 pb-16 max-w-6xl mx-auto">
         <div className="surface rounded-2xl p-8 md:p-12 text-center">
           <p className="label-upper text-[#66B159] mb-5">500+ Hotels Onboarded</p>

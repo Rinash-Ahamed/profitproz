@@ -1,5 +1,5 @@
 import crypto from 'crypto'
-import { authConfig, verifySessionToken, type SessionUser, type UserRole } from './session-token'
+import { verifySessionToken, type SessionUser, type UserRole } from './session-token'
 export { authConfig, createSessionToken, verifySessionToken } from './session-token'
 export type { SessionUser, UserRole } from './session-token'
 import { getAdminByEmail, getStaffByEmail, isFirestoreConfigured, type SecuritySettings } from './firestore'
@@ -121,8 +121,7 @@ export async function authenticateUser(email: string, password: string): Promise
   const normalizedEmail = email.trim().toLowerCase()
 
   if (isFirestoreConfigured()) {
-    // Both collections are independent. Reading them together removes an entire
-    // network round trip for staff logins while preserving admin precedence.
+    // Read both accounts concurrently; admin credentials retain precedence.
     const [admin, staff] = await Promise.all([
       getAdminByEmail(normalizedEmail),
       getStaffByEmail(normalizedEmail),

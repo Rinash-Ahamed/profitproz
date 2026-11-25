@@ -10,17 +10,14 @@ const mobileImages = [
 export function MobilePreview() {
   return (
     <section className="relative py-10 md:py-12 px-6 md:px-10">
-      <div className="absolute inset-x-0 top-8 mx-auto h-40 w-full max-w-4xl rounded-full bg-[radial-gradient(circle,_rgba(102,177,89,0.28)_0%,_rgba(102,177,89,0)_70%)] opacity-0 blur-3xl transition-all duration-500" />
 
       <div className="max-w-6xl mx-auto text-center relative z-10">
-        {/* Header */}
         <div>
           <h2 className="headline text-ink">
             Take Control of Your Hotel Revenue with <span className="text-[#66B159]"><br />Expert Guidance</span>
           </h2>
         </div>
 
-        {/* Image Grid */}
         <div className="mt-8 md:mt-10 grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
           {mobileImages.map((img) => (
             <div key={img.src} className="group relative cursor-pointer">

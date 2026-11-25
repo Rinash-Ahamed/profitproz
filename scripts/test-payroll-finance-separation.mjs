@@ -122,6 +122,7 @@ console.log('PASS Full-month payroll, CL/LOP, half-day LOP, pending attendance, 
 for (const status of ['draft', 'calculated', 'approved', 'paid']) {
   let stored = { ...pending, id: '2026-09_employee', staffId: 'employee', employeeName: 'Employee', month: '2026-09', monthlySalary: 30000, netSalary: 1, status, statusHistory: [{ to: status }] }
   const writes = []
+  let beforeTransaction = () => {}
   const snapshot = () => ({ exists: true, data: () => stored })
   const payrollDb = {
     collection: (name) => {
@@ -131,12 +132,15 @@ for (const status of ['draft', 'calculated', 'approved', 'paid']) {
         doc: () => ({ name, get: async () => snapshot() }),
       }
     },
-    runTransaction: async (callback) => callback({
+    runTransaction: async (callback) => {
+      beforeTransaction()
+      return callback({
       get: async () => snapshot(),
       update: (ref, values) => { assert.equal(ref.name, 'payroll'); writes.push(ref.name); stored = { ...stored, ...values } },
       set: (ref) => { assert.equal(ref.name, 'audit'); writes.push(ref.name) },
       create: () => assert.fail('Existing payroll must be refreshed, not recreated'),
-    }),
+      })
+    },
   }
   const backend = compile(['generatePayrollRecords', 'missingAttendancePayrollUpdates', 'decideMissingAttendance', 'revertMissingAttendanceDecision'].map(fn).join('\n'), {
     crypto, ensureDb: () => payrollDb, COLLECTIONS: collections,
@@ -158,8 +162,16 @@ for (const status of ['draft', 'calculated', 'approved', 'paid']) {
   assert.equal(stored.netSalary, 29000)
   await backend.revertMissingAttendanceDecision(stored.id, '2026-09-01', 'admin@example.test')
   assert.equal(stored.netSalary, 30000)
+  // An attendance decision committed after the initial source reads must survive
+  // refresh. This also models a transaction retry observing a newer decision.
+  beforeTransaction = () => {
+    stored = { ...stored, missingAttendanceDecisions: { '2026-09-01': 'lop' } }
+  }
+  await backend.generatePayrollRecords('2026-09', 'admin@example.test')
+  assert.equal(stored.missingAttendanceDecisions['2026-09-01'], 'lop')
+  assert.equal(stored.netSalary, 29000)
 }
-console.log('PASS Legacy payroll recalculation, attendance decisions/reverts, preserved history, idempotent refresh, and no financial writes')
+console.log('PASS Legacy payroll recalculation, concurrent attendance decisions, preserved history, idempotent refresh, and no financial writes')
 
 // The actual route rejects obsolete status requests, including old clients.
 const routeSource = readFileSync('src/app/api/admin/payroll/[id]/route.ts', 'utf8')

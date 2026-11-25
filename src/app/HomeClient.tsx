@@ -35,7 +35,6 @@ export default function HomeClient() {
         <div className="ambient-glow left-[-8rem] top-[8rem] h-56 w-56" />
         <div className="ambient-glow right-[-6rem] top-[16rem] h-72 w-72" style={{ animationDelay: '2s' }} />
 
-        {/* Video Background */}
         <div className="absolute inset-0 pointer-events-none select-none overflow-hidden">
           <video
             ref={heroVideoRef}
@@ -59,13 +58,11 @@ export default function HomeClient() {
           }}
         />
 
-        {/* Accent dots - static, no JS */}
         <div className="absolute top-[28%] left-[10%] w-1.5 h-1.5 rounded-full bg-[#66B159] pulse-dot" />
         <div className="absolute top-[60%] right-[14%] w-1 h-1 rounded-full bg-[#66B159] pulse-dot" style={{ animationDelay: '1s' }} />
         <div className="absolute top-[42%] right-[34%] w-1 h-1 rounded-full bg-zinc-600 pulse-dot" style={{ animationDelay: '1.8s' }} />
 
         <div className="relative z-10 max-w-6xl mx-auto w-full px-6 md:px-10">
-          {/* Live status pill */}
           <div
             className="hero-pill-enter inline-flex items-center gap-2.5 glass-pill px-4 py-2 rounded-full mb-8"
           >
@@ -73,7 +70,6 @@ export default function HomeClient() {
             <span className="label-upper text-ink/80">Turn potential into profit...</span>
           </div>
 
-          {/* Headline */}
           <div
             key={activeMessage.lastLine}
             className="hero-headline-enter max-w-4xl flex flex-col items-start gap-4"
@@ -91,7 +87,6 @@ export default function HomeClient() {
             </p>
           </div>
 
-          {/* CTA row */}
           <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 mb-8 mt-6">
           <a
             href="/contact"
@@ -122,7 +117,6 @@ export default function HomeClient() {
             </a>
           </div>
 
-          {/* Trust row */}
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             {[
               { text: 'Serving Tamil Nadu, Kerala & Karnataka' },

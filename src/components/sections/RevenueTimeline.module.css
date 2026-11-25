@@ -1,0 +1,84 @@
+.timeline { position: relative; }
+.step { position: relative; display: flex; gap: 24px; padding-bottom: 36px; }
+.step:last-child { padding-bottom: 0; }
+.connector {
+  position: absolute;
+  left: 19px;
+  top: 20px;
+  bottom: -20px;
+  width: 2px;
+  overflow: hidden;
+  background: #2c382e;
+  pointer-events: none;
+}
+.packet {
+  position: absolute;
+  inset: 0;
+  animation: flow 8s linear var(--step-delay) infinite both;
+}
+.packet::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2px;
+  height: 28px;
+  border-radius: 2px;
+  background: linear-gradient(to bottom, transparent, #8ed67f);
+}
+.node {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #354538;
+  border-radius: 50%;
+  background: #171d18;
+}
+.node::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1px solid #8ed67f;
+  border-radius: inherit;
+  animation: pulse 8s ease-out var(--step-delay) infinite both;
+}
+.dot { width: 9px; height: 9px; border-radius: 50%; background: #80c271; }
+.content { min-width: 0; padding: 8px 0; }
+.heading { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 8px; }
+.badge {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  white-space: nowrap;
+  padding: 4px 9px;
+  border: 1px solid #517749;
+  border-radius: 6px;
+  background: #223020;
+  color: #b9e4ab;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.timeline[data-active='false'] .packet,
+.timeline[data-active='false'] .node::after { animation-play-state: paused; }
+@keyframes flow {
+  0% { transform: translateY(-28px); opacity: 0; }
+  2% { opacity: 1; }
+  18% { opacity: 1; }
+  20%, 100% { transform: translateY(100%); opacity: 0; }
+}
+@keyframes pulse {
+  0% { opacity: 0; transform: scale(.65); }
+  3% { opacity: .9; }
+  18%, 100% { opacity: 0; transform: scale(1.2); }
+}
+@media (max-width: 639px) {
+  .step { gap: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .packet, .node::after { display: none; animation: none; }
+}

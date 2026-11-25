@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Analytics } from '@vercel/analytics/next'
+import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics'
 import { Inter } from 'next/font/google'
 import { ServiceWorkerRegistration } from '@/components/pwa/ServiceWorkerRegistration'
 import { AppDialogProvider } from '@/components/ui/AppDialogProvider'
@@ -62,7 +62,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <AppDialogProvider>{children}</AppDialogProvider>
         </MotionPreferences>
         <ServiceWorkerRegistration />
-        <Analytics />
+        <GoogleAnalytics production={process.env.NODE_ENV === 'production' && process.env.VERCEL_ENV !== 'preview'} />
       </body>
     </html>
   )

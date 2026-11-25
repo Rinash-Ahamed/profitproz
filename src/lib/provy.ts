@@ -1,7 +1,7 @@
 export const provyServices = ['Revenue management', 'OTA onboarding', 'Free revenue audit', 'Other enquiry'] as const
 
 export const provyQuestions = [
-  { key: 'name', label: 'Your name', prompt: 'Lovely to meet you! What is your name?', maxLength: 100, type: 'text', placeholder: 'Your full name' },
+  { key: 'name', label: 'Your name', prompt: 'What is your name?', maxLength: 100, type: 'text', placeholder: 'Your full name' },
   { key: 'hotel', label: 'Property name', prompt: 'What is your hotel, stay or resort called?', maxLength: 150, type: 'text', placeholder: 'Property or business name' },
   { key: 'phone', label: 'Contact number', prompt: 'Which phone number can our team contact you on?', maxLength: 20, type: 'tel', placeholder: '+91 98765 43210' },
   { key: 'email', label: 'Email address (optional)', prompt: 'Would you like to share an email address? You can skip this.', maxLength: 254, type: 'email', placeholder: 'you@example.com' },

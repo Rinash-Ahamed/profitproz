@@ -1,0 +1,134 @@
+.heroGrid {
+  display: grid;
+  align-items: center;
+  gap: 1.5rem;
+}
+.heroCopy { min-width: 0; }
+.scene { margin: 0; min-width: 0; width: 100%; }
+.art {
+  position: relative;
+  width: min(100%, 440px);
+  height: 340px;
+  margin: 0 auto;
+  perspective: 900px;
+  isolation: isolate;
+  pointer-events: none;
+}
+.floor {
+  position: absolute;
+  inset: 28% 7% 2%;
+  border: 1px solid rgba(102,177,89,.12);
+  border-radius: 28px;
+  background: linear-gradient(135deg, rgba(102,177,89,.06), transparent 70%);
+  transform: rotateX(65deg) rotateZ(-25deg) translateZ(-45px);
+}
+.dashboard {
+  position: absolute;
+  inset: 64px 30px 58px;
+  padding: 21px;
+  border: 1px solid rgba(102,177,89,.3);
+  border-radius: 18px;
+  background: linear-gradient(145deg, #202b24, #111814 75%);
+  box-shadow: 8px 13px 0 #101712, 9px 14px 0 rgba(102,177,89,.16), 0 26px 40px #0004;
+  transform: rotateX(12deg) rotateY(-15deg) rotateZ(-5deg);
+  animation: panelFloat 7s ease-in-out infinite;
+}
+.panelHeader { display: flex; align-items: center; justify-content: space-between; color: #e4eee2; font-size: 12px; }
+.light { width: 6px; height: 6px; border-radius: 50%; background: #8bd27d; box-shadow: 0 0 12px #66b15970; }
+.chart { display: flex; align-items: end; gap: 12px; height: 125px; margin-top: 14px; border-bottom: 1px solid #66b15930; background: repeating-linear-gradient(to top, transparent 0 30px, #66b15912 30px 31px); }
+.barTrack { height: 100%; flex: 1; display: flex; align-items: end; }
+.bar {
+  height: var(--height);
+  width: 100%;
+  border: 1px solid #a0d39460;
+  border-bottom: 0;
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(90deg, #3c723c, #82c772);
+  box-shadow: 5px -3px 0 #294c30;
+  transform-origin: bottom;
+  animation: barBreathe 5s ease-in-out var(--delay) infinite;
+}
+.chartLabels { display: flex; justify-content: space-between; padding-top: 10px; color: #a4b5a0; font-size: 9px; }
+.floatingCard, .platform {
+  position: absolute;
+  padding: 13px 15px;
+  border: 1px solid #66b15945;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #263027, #161c18);
+  box-shadow: 0 12px 24px #0005, 0 3px 0 #0d140f;
+  animation: cardFloat 6s ease-in-out infinite;
+}
+.floatingCard { display: flex; align-items: center; gap: 12px; }
+.floatingCard small, .platform small, .property small { display: block; color: #a4b5a0; font-size: 10px; line-height: 1.6; }
+.floatingCard strong, .platform strong { display: block; color: #eef4ec; font-size: 12px; font-weight: 500; }
+.revenueTop { top: 22px; right: 7px; transform: rotate(3deg); }
+.revenueBottom { bottom: 20px; left: 0; animation-delay: -3s; }
+.cardIcon { color: #8bd27d; font-size: 25px; }
+.miniChart { height: 28px; display: flex; align-items: end; gap: 3px; }
+.miniChart i { width: 5px; background: #82c772; border-radius: 2px; height: 40%; }
+.miniChart i:nth-child(2) { height: 70%; }
+.miniChart i:nth-child(3) { height: 55%; }
+.miniChart i:nth-child(4) { height: 100%; }
+.connections { position: absolute; inset: 0; width: 100%; height: 100%; }
+.property {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 146px;
+  padding: 16px 12px 12px;
+  text-align: center;
+  border: 1px solid #66b15955;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #2b382c, #151d17);
+  box-shadow: 6px 8px 0 #101a12, 7px 9px 0 #66b15940, 0 20px 35px #0005;
+  transform: translate(-50%, -50%) rotateY(-12deg) rotateX(8deg);
+}
+.property strong { display: block; color: #eaf3e7; font-size: 13px; margin-top: 10px; }
+.roof { width: 58px; height: 9px; margin: auto; background: #82b776; transform: skewX(-25deg); border-radius: 2px; }
+.building { position: relative; width: 54px; height: 62px; margin: auto; background: linear-gradient(90deg, #344c35, #53774b); border-right: 8px solid #293f2c; }
+.windows { display: grid; grid-template-columns: repeat(3, 1fr); padding: 10px 7px; gap: 6px; }
+.windows i { height: 7px; background: #aad29b; border-radius: 1px; animation: windowGlow 5s ease-in-out infinite; }
+.windows i:nth-child(even) { animation-delay: -2s; }
+.door { width: 10px; height: 15px; margin: 0 auto; background: #192d1d; }
+.platform { width: 132px; padding: 11px; }
+.platformMark { display: block; color: #8bd27d; font-size: 17px; margin-bottom: 4px; }
+.platform0 { left: 0; top: 20px; animation-delay: -1s; }
+.platform1 { right: 0; top: 20px; animation-delay: -3s; }
+.platform2 { left: 0; bottom: 16px; animation-delay: -2s; }
+.platform3 { right: 0; bottom: 16px; animation-delay: -4s; }
+.caption { text-align: center; color: #b4c2af; font-size: 11px; line-height: 1.7; padding: 14px 8px 0; }
+.depthCard { transition: transform .35s ease, border-color .35s ease; }
+.stageDetail { animation: stageEnter .4s ease both; }
+.scene[data-active='false'] .art *, .scene[data-active='false'] .art *::before { animation-play-state: paused; }
+@keyframes panelFloat {
+  0%, 100% { transform: rotateX(12deg) rotateY(-15deg) rotateZ(-5deg) translateY(0); }
+  50% { transform: rotateX(10deg) rotateY(-12deg) rotateZ(-4deg) translateY(-7px); }
+}
+@keyframes cardFloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -7px; } }
+@keyframes barBreathe { 0%, 100% { transform: scaleY(.94); } 50% { transform: scaleY(1); } }
+@keyframes windowGlow { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@keyframes stageEnter { from { opacity: .5; transform: translateY(7px) rotateX(2deg); } to { opacity: 1; transform: none; } }
+@media (min-width: 1024px) {
+  .heroGrid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 2rem; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .depthCard:hover { transform: perspective(1000px) translateY(-4px) rotateX(1.5deg) rotateY(-1.5deg); border-color: #66b15960; }
+}
+@media (max-width: 639px) {
+  .art { width: min(100%, 340px); height: 300px; }
+  .dashboard { inset: 58px 18px 55px; padding: 16px; animation: none; }
+  .chart { height: 115px; gap: 9px; }
+  .floatingCard { padding: 10px; gap: 8px; }
+  .floatingCard strong { font-size: 10px; }
+  .floatingCard small { font-size: 9px; }
+  .platform { width: 31%; max-width: 108px; padding: 9px; }
+  .platform strong { font-size: 11px; }
+  .platform small { font-size: 9px; }
+  .property { width: 36%; max-width: 124px; padding: 12px 7px; }
+  .property small { font-size: 9px; }
+  .bar, .windows i { animation: none; }
+  .floatingCard, .platform { animation-duration: 8s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene .art *, .stageDetail { animation: none !important; }
+  .depthCard { transition: none; }
+}

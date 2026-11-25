@@ -272,7 +272,6 @@ function InvoiceModal({ record, onGenerated, onClose }: { record: OnboardingReco
   const [template, setTemplate] = useState('')
   const [paymentSettings, setPaymentSettings] = useState<InvoicePaymentSettings>(emptyInvoicePaymentSettings)
   const [issuedInvoice, setIssuedInvoice] = useState<FinanceInvoiceRecord | null>(null)
-  const [invoiceSequence, setInvoiceSequence] = useState(0)
   const [issuedInvoiceNumber, setIssuedInvoiceNumber] = useState('')
   const [loading, setLoading] = useState(true)
   const [downloading, setDownloading] = useState(false)
@@ -312,13 +311,11 @@ function InvoiceModal({ record, onGenerated, onClose }: { record: OnboardingReco
               // Keep the cancelled invoice in Finance, but present a fresh
               // preview so the admin can issue a corrected replacement.
               setIssuedInvoice(null)
-              setInvoiceSequence(0)
               setIssuedInvoiceNumber('')
               setInvoiceDate(todayLocalDateOnly())
               setReplacingCancelledInvoice(true)
             } else {
               setIssuedInvoice(invoiceData.invoice)
-              setInvoiceSequence(record.invoiceSequence || 0)
               setIssuedInvoiceNumber(invoiceData.invoice.invoiceNumber)
               setInvoiceDate(invoiceData.invoice.invoiceDate)
               setReplacingCancelledInvoice(false)
@@ -380,7 +377,6 @@ function InvoiceModal({ record, onGenerated, onClose }: { record: OnboardingReco
       })
       const data = await response.json() as { sequence?: number; onboarding?: OnboardingRecord; invoice?: FinanceInvoiceRecord; message?: string }
       if (!response.ok || !data.sequence || !data.onboarding || !data.invoice) throw new Error(data.message || 'Invoice number could not be assigned.')
-      setInvoiceSequence(data.sequence)
       setIssuedInvoiceNumber(data.invoice.invoiceNumber)
       setIssuedInvoice(data.invoice)
       setReplacingCancelledInvoice(false)
@@ -431,7 +427,7 @@ function InvoiceModal({ record, onGenerated, onClose }: { record: OnboardingReco
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-zinc-800 p-5 sm:px-6">
           <div>
             <p className="text-lg font-semibold text-ink">{replacingCancelledInvoice ? 'Issue corrected replacement invoice' : issuedInvoice ? 'Issued onboarding invoice' : 'Generate onboarding invoice'}</p>
-            <p className="mt-1 text-sm text-sub">{record.propertyName} · {issuedInvoice ? invoiceNumber : replacingCancelledInvoice ? 'Replacement preview — new invoice number assigned when issued' : 'Preview — not recorded in Finance'}</p>
+            <p className="mt-1 text-sm text-sub">{record.propertyName} · {issuedInvoice ? invoiceNumber : replacingCancelledInvoice ? 'Replacement preview - new invoice number assigned when issued' : 'Preview - not recorded in Finance'}</p>
           </div>
           <div className="flex flex-wrap items-end gap-3">
             <label className="block w-44">

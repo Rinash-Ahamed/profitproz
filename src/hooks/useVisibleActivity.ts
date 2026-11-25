@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type RefObject } from 'react'
 
-/** Run continuous work only while its surface and browser tab are visible. */
+/** Pause continuous work off-screen and in hidden tabs. */
 export function useVisibleActivity<T extends Element>(ref: RefObject<T | null>) {
   const [active, setActive] = useState(false)
   useEffect(() => {

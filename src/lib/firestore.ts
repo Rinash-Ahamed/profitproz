@@ -123,6 +123,11 @@ export function isFirestoreConfigured() {
   return !!db
 }
 
+/** Read-only connectivity probe; a missing health document is valid. */
+export async function checkFirestoreHealth(): Promise<void> {
+  await ensureDb().collection('settings').doc('health-check').get()
+}
+
 function ensureDb() {
   if (!db) {
     const missingVars = [
@@ -425,8 +430,7 @@ export async function deleteStaffAccount(id: string, staffEmail: string) {
     ),
   )
 
-  // Use paths as keys so a receipt found by both its email and expense ID is
-  // deleted only once.
+  // Deduplicate dependent documents by path before batching deletes.
   const linkedDocuments = new Map<string, FirebaseFirestore.DocumentReference>()
   linkedSnapshots.forEach((snapshot) => {
     snapshot.docs.forEach((document) => linkedDocuments.set(document.ref.path, document.ref))
@@ -529,7 +533,8 @@ export async function updateStaffAccount(
     if (!existing.exists) throw new Error('STAFF_NOT_FOUND')
     const existingData = existing.data() || {}
     const salaryRef = db.collection(COLLECTIONS.SALARIES).doc(id)
-    const salarySnapshot = await transaction.get(salaryRef)
+    const updatesSalary = typeof dataToUpdate.annualCtc === 'number' || typeof dataToUpdate.email === 'string'
+    const salarySnapshot = updatesSalary ? await transaction.get(salaryRef) : null
 
     if (typeof updates.active === 'boolean' && !existingData.activatedAt && (updates.active || existingData.active === true)) {
       dataToUpdate.activatedAt = FieldValue.serverTimestamp()
@@ -545,7 +550,7 @@ export async function updateStaffAccount(
     }
 
     transaction.update(docRef, dataToUpdate)
-    if (typeof dataToUpdate.annualCtc === 'number' || typeof dataToUpdate.email === 'string') {
+    if (salarySnapshot) {
       const staffEmail = typeof dataToUpdate.email === 'string' ? dataToUpdate.email : String(existingData.email || '')
       const annualCtc = typeof dataToUpdate.annualCtc === 'number' ? dataToUpdate.annualCtc : Number(existingData.annualCtc || 0)
       const existingSalary = mapDocToSalary(salarySnapshot)
@@ -984,8 +989,16 @@ export async function getDashboardSummary(staffEmail?: string): Promise<Dashboar
     expenseApprovedQuery = expenseApprovedQuery.where('staffEmail', '==', email)
   }
   const activeWorkPromise = email
-    ? db.collection(COLLECTIONS.WORK_SESSIONS).where('staffEmail', '==', email).select('status').get()
-        .then((snapshot) => snapshot.docs.filter((document) => document.data().status === 'active').length)
+    ? (async () => {
+        const staffSessions = db.collection(COLLECTIONS.WORK_SESSIONS).where('staffEmail', '==', email)
+        try {
+          return (await staffSessions.where('status', '==', 'active').count().get()).data().count
+        } catch (error) {
+          if (!isMissingIndexError(error)) throw error
+          const snapshot = await staffSessions.select('status').get()
+          return snapshot.docs.filter((document) => document.data().status === 'active').length
+        }
+      })()
     : db.collection(COLLECTIONS.WORK_SESSIONS).where('status', '==', 'active').count().get()
         .then((snapshot) => snapshot.data().count)
   const [staffCount, activeWorkSessions, expenseCount, approvedTotal] = await Promise.all([
@@ -1166,7 +1179,8 @@ export async function getOrCreateOnboardingInvoiceSequence(id: string, input: In
 
   if (result.created) requestAuditLogPrune()
   const financeRef = db.collection(COLLECTIONS.FINANCE_INVOICES).doc(result.invoiceId)
-  return { sequence: result.sequence, onboarding: mapDocToOnboarding(await onboardingRef.get()), invoice: mapDocToFinanceInvoice(await financeRef.get()), created: result.created }
+  const [onboarding, invoice] = await Promise.all([onboardingRef.get(), financeRef.get()])
+  return { sequence: result.sequence, onboarding: mapDocToOnboarding(onboarding), invoice: mapDocToFinanceInvoice(invoice), created: result.created }
 }
 
 export async function createRevenueInvoiceSequence(propertyId: string, input: InvoiceSnapshotInput): Promise<{ sequence: number; invoice: FinanceInvoiceRecord; created: boolean }> {
@@ -1178,7 +1192,9 @@ export async function createRevenueInvoiceSequence(propertyId: string, input: In
   const invoiceKey = crypto.createHash('sha256').update(`${propertyId}\u0000${input.billingPeriod}`).digest('hex')
   const invoiceKeyRef = db.collection(COLLECTIONS.FINANCE_INVOICE_KEYS).doc(invoiceKey)
   const auditRef = db.collection(COLLECTIONS.AUDIT_LOG).doc()
-  const legacyInvoicesQuery = db.collection(COLLECTIONS.FINANCE_INVOICES).where('sourceId', '==', propertyId).limit(50)
+  // Legacy records may not have an invoice-key document. Never truncate this
+  // safety check: an older matching invoice must still prevent a duplicate.
+  const legacyInvoicesQuery = db.collection(COLLECTIONS.FINANCE_INVOICES).where('sourceId', '==', propertyId)
 
   const result = await db.runTransaction(async (transaction) => {
     const property = await transaction.get(propertyRef)
@@ -1533,7 +1549,8 @@ export async function recordFinancePayment(invoiceId: string, input: { amount: n
   })
 
   requestAuditLogPrune()
-  return { invoice: mapDocToFinanceInvoice(await invoiceRef.get()), payment: mapDocToFinancePayment(await paymentRef.get()) }
+  const [invoice, payment] = await Promise.all([invoiceRef.get(), paymentRef.get()])
+  return { invoice: mapDocToFinanceInvoice(invoice), payment: mapDocToFinancePayment(payment) }
 }
 
 export async function correctFinancePayment(invoiceId: string, input: { amount: number; paymentDate: string; method: PaymentMethod; reference: string; notes: string; actorEmail: string }) {
@@ -1606,10 +1623,10 @@ export async function correctFinancePayment(invoiceId: string, input: { amount: 
 
   if (!paymentId) throw new Error('FINANCE_PAYMENT_NOT_FOUND')
   requestAuditLogPrune()
-  return {
-    invoice: mapDocToFinanceInvoice(await invoiceRef.get()),
-    payment: mapDocToFinancePayment(await db.collection(COLLECTIONS.FINANCE_PAYMENTS).doc(paymentId).get()),
-  }
+  const [invoice, payment] = await Promise.all([
+    invoiceRef.get(), db.collection(COLLECTIONS.FINANCE_PAYMENTS).doc(paymentId).get(),
+  ])
+  return { invoice: mapDocToFinanceInvoice(invoice), payment: mapDocToFinancePayment(payment) }
 }
 
 export async function getPropertyById(id: string): Promise<PropertyRecord | null> {
@@ -1912,7 +1929,15 @@ export async function listWorkSessions(staffEmail?: string, dateRange?: WorkSess
     query = query.where('workDate', '>=', fromDate)
     if (dateRange?.to) query = query.where('workDate', '<=', dateRange.to)
   }
-  const snapshot = await query.get()
+  let snapshot
+  try {
+    const ranged = staffEmail ? query.where('workDate', '>=', fromDate) : query
+    snapshot = await (staffEmail && dateRange?.to ? ranged.where('workDate', '<=', dateRange.to) : ranged).get()
+  } catch (error) {
+    // Keep existing deployments functional until the compound index is ready.
+    if (!staffEmail || !isMissingIndexError(error)) throw error
+    snapshot = await query.get()
+  }
   return snapshot.docs
     .map(mapDocToWorkSession)
     .filter((session) => session.workDate >= fromDate && (!dateRange?.to || session.workDate <= dateRange.to))
@@ -2266,13 +2291,12 @@ export async function generatePayrollRecords(month: string, actorEmail: string):
   const db = ensureDb()
   const monthStartDate = `${month}-01`
   const monthEndDate = payrollMonthEndDate(month)
-  const [staff, salaries, workSessions, leaves, priorPayrollSnapshot, currentPayrollSnapshot] = await Promise.all([
+  const [staff, salaries, workSessions, leaves, priorPayrollSnapshot] = await Promise.all([
     listStaffAccounts(),
     listSalaries(),
     listWorkSessions(undefined, { from: monthStartDate, to: monthEndDate }),
     listApprovedLeaveRequests(),
     db.collection(COLLECTIONS.PAYROLL).where('month', '<', month).get(),
-    db.collection(COLLECTIONS.PAYROLL).where('month', '==', month).get(),
   ])
   const activeStaff = staff.filter((employee) => {
     if (!employee.active || !employee.activatedAt) return employee.active
@@ -2282,7 +2306,20 @@ export async function generatePayrollRecords(month: string, actorEmail: string):
   const salaryByEmail = new Map(salaries.map((salary) => [salary.staffEmail, salary]))
   const normalizedActor = actorEmail.trim().toLowerCase()
   const latestPriorPayrollByStaff = new Map<string, PayrollRecord>()
-  const currentPayrollByStaff = new Map(currentPayrollSnapshot.docs.map(mapDocToPayroll).map((record) => [record.staffId, record]))
+  const completedDatesByEmail = new Map<string, string[]>()
+  for (const session of workSessions) {
+    if (session.status !== 'completed') continue
+    const dates = completedDatesByEmail.get(session.staffEmail) || []
+    dates.push(session.workDate)
+    completedDatesByEmail.set(session.staffEmail, dates)
+  }
+  const leavesByEmail = new Map<string, LeaveRequestRecord[]>()
+  for (const leave of leaves) {
+    if (leave.status !== 'approved') continue
+    const employeeLeaves = leavesByEmail.get(leave.staffEmail) || []
+    employeeLeaves.push(leave)
+    leavesByEmail.set(leave.staffEmail, employeeLeaves)
+  }
   priorPayrollSnapshot.docs.map(mapDocToPayroll).filter((record) => record.month >= PAYROLL_START_MONTH).forEach((record) => {
     const existing = latestPriorPayrollByStaff.get(record.staffId)
     if (!existing || record.month > existing.month) latestPriorPayrollByStaff.set(record.staffId, record)
@@ -2307,41 +2344,44 @@ export async function generatePayrollRecords(month: string, actorEmail: string):
     const missingAttendanceThroughDate = month === currentPayrollMonth()
       ? new Date(Date.parse(`${calculationThroughDate}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10)
       : calculationThroughDate
-    const calculation = calculatePayroll({
-      month,
-      monthlySalary,
-      employmentStartDate,
-      openingCasualLeaveBalance,
-      calculationThroughDate,
-      missingAttendanceThroughDate,
-      completedWorkDates: workSessions
-        .filter((session) => session.staffEmail === employee.email && session.status === 'completed')
-        .map((session) => session.workDate),
-      approvedLeaves: leaves
-        .filter((leave) => leave.staffEmail === employee.email && leave.status === 'approved')
-        .map((leave) => ({ id: leave.id, startDate: leave.startDate, endDate: leave.endDate, durationType: leave.durationType, payrollTreatment: leave.payrollTreatment })),
-      missingAttendanceDecisions: currentPayrollByStaff.get(employee.id)?.missingAttendanceDecisions,
-    })
-    const sourceFingerprint = crypto.createHash('sha256').update(JSON.stringify({
-      employee: {
-        employeeId: employee.employeeId || employee.id,
-        name: employee.name,
-        email: employee.email,
-        role: employee.role || '',
-        department: employee.department || '',
-      },
-      month,
-      monthlySalary,
-      employmentStartDate,
-      calculationThroughDate,
-      completedThroughDate: missingAttendanceThroughDate,
-      calculation,
-    })).digest('hex')
+    const calculateSnapshot = (existingPayroll: PayrollRecord | null) => {
+      const calculation = calculatePayroll({
+        month,
+        monthlySalary,
+        employmentStartDate,
+        openingCasualLeaveBalance,
+        calculationThroughDate,
+        missingAttendanceThroughDate,
+        completedWorkDates: completedDatesByEmail.get(employee.email) || [],
+        approvedLeaves: (leavesByEmail.get(employee.email) || [])
+          .map((leave) => ({ id: leave.id, startDate: leave.startDate, endDate: leave.endDate, durationType: leave.durationType, payrollTreatment: leave.payrollTreatment })),
+        missingAttendanceDecisions: existingPayroll?.missingAttendanceDecisions,
+      })
+      const sourceFingerprint = crypto.createHash('sha256').update(JSON.stringify({
+        employee: {
+          employeeId: employee.employeeId || employee.id,
+          name: employee.name,
+          email: employee.email,
+          role: employee.role || '',
+          department: employee.department || '',
+        },
+        month,
+        monthlySalary,
+        employmentStartDate,
+        calculationThroughDate,
+        completedThroughDate: missingAttendanceThroughDate,
+        calculation,
+      })).digest('hex')
+      return { calculation, sourceFingerprint }
+    }
     const generatedAt = new Date().toISOString()
 
     await db.runTransaction(async (transaction) => {
       const existing = await transaction.get(docRef)
       const existingPayroll = existing.exists ? mapDocToPayroll(existing) : null
+      // Recompute on each retry from the decision state read in this transaction.
+      // A refresh must never restore decisions from an earlier collection read.
+      const { calculation, sourceFingerprint } = calculateSnapshot(existingPayroll)
       if (existingPayroll?.sourceFingerprint === sourceFingerprint) return
       const snapshotData = {
         month,
