@@ -30,9 +30,9 @@ export function GoogleAnalytics({ production }: { production: boolean }) {
     const sync = (event: StorageEvent) => {
       if (event.key !== ANALYTICS_CONSENT_KEY && event.key !== null) return
       const value = readAnalyticsConsent()
-      setAnalyticsEnabled(value === 'granted' && isPublicAnalyticsPage(window.location.pathname))
+      setAnalyticsEnabled(production && isAnalyticsHost(window.location.hostname) && value !== 'denied' && isPublicAnalyticsPage(window.location.pathname))
       setConsent(value)
-      if (value !== 'granted') window.location.reload()
+      if (value === 'denied') window.location.reload()
     }
     window.addEventListener(ANALYTICS_SETTINGS_EVENT, open)
     window.addEventListener('storage', sync)
@@ -40,19 +40,19 @@ export function GoogleAnalytics({ production }: { production: boolean }) {
       window.removeEventListener(ANALYTICS_SETTINGS_EVENT, open)
       window.removeEventListener('storage', sync)
     }
-  }, [])
+  }, [production])
 
   useEffect(() => {
-    const allowed = production && liveHost && publicPage && consent === 'granted'
+    const allowed = ready && production && liveHost && publicPage && consent !== 'denied'
     setAnalyticsEnabled(allowed)
     if (allowed) trackPublicPage(pathname)
     else resetAnalyticsPage()
-  }, [consent, liveHost, pathname, production, publicPage])
+  }, [consent, liveHost, pathname, production, publicPage, ready])
 
   useEffect(() => {
     // Leave the analytics document behind before entering a private route.
     const navigate = (event: MouseEvent) => {
-      if (!production || !liveHost || consent !== 'granted' || event.defaultPrevented || event.button !== 0
+      if (!production || !liveHost || consent === 'denied' || event.defaultPrevented || event.button !== 0
         || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
       const anchor = event.target instanceof Element ? event.target.closest('a') : null
       if (!anchor || anchor.target === '_blank' || anchor.hasAttribute('download')) return
@@ -75,17 +75,17 @@ export function GoogleAnalytics({ production }: { production: boolean }) {
 
   if (!ready || !publicPage) return null
   return <>
-    {production && liveHost && consent === 'granted' && (
+    {production && liveHost && consent !== 'denied' && (
       <Script id="profitpro-google-analytics" src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
         strategy="afterInteractive" onReady={() => initializeGoogleAnalytics(currentPath.current)} />
     )}
-    {(consent === null || settingsOpen) && (
+    {settingsOpen && (
       <section aria-label="Analytics preferences" className="fixed inset-x-3 bottom-3 z-[190] mx-auto max-w-3xl rounded-xl border border-zinc-700 bg-zinc-950 p-4 shadow-xl sm:p-5">
         <div className="flex items-center gap-2 text-sm font-semibold text-ink"><ShieldCheck size={17} className="text-[#66B159]" aria-hidden="true" />Analytics preferences</div>
-        <p className="mt-2 text-sm leading-relaxed text-sub">May we use Google Analytics cookies to understand visits to our public pages? You can decline and still use the site. Change your choice anytime in the footer.{' '}<Link href="/privacy-policy#cookie-policy" className="text-[#a2d495] underline">Cookie policy</Link></p>
+        <p className="mt-2 text-sm leading-relaxed text-sub">Google Analytics is enabled by default on our public pages. You can turn it off and still use the site. Change your choice anytime in the Cookie Policy section.{' '}<Link href="/privacy-policy#cookie-policy" className="text-[#a2d495] underline">Cookie policy</Link></p>
         <div className="mt-4 flex flex-wrap gap-3">
-          <PortalActionButton onClick={() => choose('denied')} className="rounded-lg border border-zinc-600 px-4 py-2.5 text-sm text-ink hover:bg-zinc-800"><Settings2 size={16} aria-hidden="true" />Decline analytics</PortalActionButton>
-          <PortalActionButton onClick={() => choose('granted')} className="rounded-lg border border-[#66B159] bg-[#66B159]/15 px-4 py-2.5 text-sm text-ink hover:bg-[#66B159]/25"><Check size={16} aria-hidden="true" />Accept analytics</PortalActionButton>
+          <PortalActionButton onClick={() => choose('denied')} className="rounded-lg border border-zinc-600 px-4 py-2.5 text-sm text-ink hover:bg-zinc-800"><Settings2 size={16} aria-hidden="true" />Turn off analytics</PortalActionButton>
+          <PortalActionButton onClick={() => choose('granted')} className="rounded-lg border border-[#66B159] bg-[#66B159]/15 px-4 py-2.5 text-sm text-ink hover:bg-[#66B159]/25"><Check size={16} aria-hidden="true" />Keep analytics on</PortalActionButton>
         </div>
       </section>
     )}

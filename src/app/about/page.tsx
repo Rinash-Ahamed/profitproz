@@ -50,14 +50,14 @@ export default function AboutPage() {
             Your property. Our focus. <span className="text-[#66B159]">A clearer way forward.</span>
           </h1>
           <p className="text-sub text-lg md:text-xl max-w-2xl leading-relaxed">
-            ProfitPro is a hospitality revenue management and OTA distribution partner based in Coimbatore, Tamil Nadu. We work with hotels, stays and resorts to bring structure to pricing, online listings and distribution.
+            ProfitPro is a hospitality revenue management and OTA distribution company based in Coimbatore, Tamil Nadu. We work with hotels, stays and resorts to bring structure to pricing, online listings and distribution.
           </p>
           <p className="text-sub text-sm max-w-2xl leading-relaxed mt-4">Our role is practical: understand your property, carry out the agreed work and make the decisions behind it easier to understand. You stay focused on your guests and operations.</p>
         </div>
         <aside aria-label="Business information" className="surface-accent rounded-2xl p-6 md:p-7">
           <p className="label-upper text-[#a2d495] mb-5">Business at a glance</p>
           <dl className="space-y-5 text-sm">
-            <div><dt className="text-sub mb-1">Based in</dt><dd className="text-ink flex items-start gap-2"><MapPin size={16} className="text-[#66B159] shrink-0 mt-0.5" aria-hidden="true" />Coimbatore, Tamil Nadu, India</dd></div>
+            <div><dt className="text-sub mb-1">Based in</dt><dd className="text-ink flex items-start gap-2"><MapPin size={16} className="text-[#66B159] shrink-0 mt-0.5" aria-hidden="true" />Coimbatore, India</dd></div>
             <div>
               <dt className="text-sub mb-2">Where we serve</dt>
               <dd className="flex flex-wrap gap-2">{['Tamil Nadu', 'Kerala', 'Karnataka'].map((state) => <span key={state} className="rounded-md border border-[#66B159]/30 bg-[#66B159]/10 px-2.5 py-1 text-ink">{state}</span>)}</dd>

@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
 import { authConfig, verifyActiveSessionToken } from '@/lib/auth'
+import { company } from '@/lib/company'
 
 export async function GET() {
   const cookieStore = await cookies()
@@ -15,7 +16,7 @@ export async function GET() {
       ifscCode: process.env.INVOICE_IFSC_CODE?.trim() || '',
       upiVpa: process.env.INVOICE_UPI_VPA?.trim() || '',
       upiNumber: process.env.INVOICE_UPI_NUMBER?.trim() || '',
-      companyAddress: process.env.INVOICE_COMPANY_ADDRESS?.trim() || '',
+      companyAddress: company.registeredOffice,
     },
   })
 }

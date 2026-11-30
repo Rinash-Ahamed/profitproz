@@ -34,7 +34,7 @@ const contactCards = [
         <path d="M9 2C6 2 3.5 4.5 3.5 7.5c0 4.5 5.5 8.5 5.5 8.5s5.5-4 5.5-8.5C14.5 4.5 12 2 9 2z" stroke="currentColor" strokeWidth="1.3"/>
       </svg>
     ),
-    label: 'Office',
+    label: 'Location',
     value: 'Coimbatore, India',
     sub: 'Serving Tamil Nadu, Kerala and Karnataka',
     href: undefined,

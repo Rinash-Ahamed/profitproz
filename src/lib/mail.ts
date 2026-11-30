@@ -1,6 +1,7 @@
 import nodemailer from 'nodemailer'
 import 'server-only'
 import { escapeHtml } from './html'
+import { company } from './company'
 
 const smtpPort = Number(process.env.SMTP_PORT || 587)
 
@@ -76,6 +77,7 @@ export function getExpenseNotificationHtml(input: { staffEmail: string; title: s
           <div><strong>Amount:</strong> ${amount}</div>
           <div><strong>Notes:</strong> ${notes}</div>
         </div>
+        <p style="margin:20px 0 0;color:#A1A1AA;font-size:11px;line-height:18px;">${escapeHtml(company.legalName)}<br />CIN: ${escapeHtml(company.cin)}<br />Registered office: ${escapeHtml(company.registeredOffice)}<br />support@profitproz.com · +91 936 350 9110 · www.profitproz.com</p>
       </div>
     </div>
   `

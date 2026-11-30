@@ -1,4 +1,5 @@
 import { escapeHtml } from '@/lib/html'
+import { company } from '@/lib/company'
 
 type EnquiryData = {
   name: string
@@ -275,10 +276,12 @@ export function getContactEnquiryHtml({ name, email, phone, hotel, rooms, servic
             font-weight:600;
             margin-bottom:4px;
           ">
-            ProfitPro
+            ${escapeHtml(company.legalName)}
           </div>
 
-          Turn Potential Into Profit
+          CIN: ${escapeHtml(company.cin)}<br />
+          Registered office: ${escapeHtml(company.registeredOffice)}<br />
+          support@profitproz.com · +91 936 350 9110 · www.profitproz.com
         </div>
 
       </td>

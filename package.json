@@ -1,6 +1,6 @@
 {
   "name": "profitpro",
-  "version": "1.4.56",
+  "version": "1.4.65",
   "private": true,
   "scripts": {
     "version:patch": "npm version patch --no-git-tag-version",

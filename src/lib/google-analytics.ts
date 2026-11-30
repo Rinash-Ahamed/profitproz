@@ -36,7 +36,10 @@ export function setAnalyticsEnabled(enabled: boolean) {
 }
 
 export function saveAnalyticsConsent(value: Exclude<AnalyticsConsent, null>) {
-  try { localStorage.setItem(ANALYTICS_CONSENT_KEY, value) } catch { /* Tracking stays off if consent cannot be stored. */ }
+  try { localStorage.setItem(ANALYTICS_CONSENT_KEY, value) } catch {
+    // Unload the tracker even when the browser cannot persist an opt-out.
+    if (value === 'denied') setAnalyticsEnabled(false)
+  }
   setAnalyticsEnabled(value === 'granted')
   if (value === 'denied') {
     // Clear only GA cookies, not authentication or other application data.
@@ -53,7 +56,7 @@ export function saveAnalyticsConsent(value: Exclude<AnalyticsConsent, null>) {
 
 export function trackPublicPage(pathname: string) {
   if (!initialized || !isPublicAnalyticsPage(pathname) || pathname !== window.location.pathname
-    || !isAnalyticsHost(window.location.hostname) || readAnalyticsConsent() !== 'granted') return
+    || !isAnalyticsHost(window.location.hostname) || readAnalyticsConsent() === 'denied') return
   if (lastPage === pathname) return
   lastPage = pathname
   const target = window as AnalyticsWindow
@@ -66,7 +69,7 @@ export function trackPublicPage(pathname: string) {
 
 export function initializeGoogleAnalytics(pathname: string) {
   if (!isPublicAnalyticsPage(pathname) || pathname !== window.location.pathname
-    || !isAnalyticsHost(window.location.hostname) || readAnalyticsConsent() !== 'granted') return
+    || !isAnalyticsHost(window.location.hostname) || readAnalyticsConsent() === 'denied') return
   const target = window as AnalyticsWindow
   setAnalyticsEnabled(true)
   if (!initialized) {

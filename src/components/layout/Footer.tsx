@@ -5,15 +5,14 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { ProvyLauncher } from '@/components/provy/ProvyLauncher'
 import { useRef } from 'react'
 import { useVisibleActivity } from '@/hooks/useVisibleActivity'
-import { Settings2 } from 'lucide-react'
-import { ANALYTICS_SETTINGS_EVENT } from '@/lib/google-analytics'
+import { company } from '@/lib/company'
 
 const services = [
   { label: 'Revenue Management', href: '/revenue' },
   { label: 'Hotel Onboarding', href: '/onboarding' },
 ]
 
-const company = [
+const companyLinks = [
   { label: 'About ProfitPro', href: '/about' },
   { label: 'Contact Us', href: '/contact' },
   { label: 'Free Audit', href: '/contact' },
@@ -83,7 +82,7 @@ export function Footer() {
           <div>
             <p className="label-upper text-sub mb-5">Company</p>
             <ul className="space-y-3">
-              {company.map((c) => (
+              {companyLinks.map((c) => (
                 <li key={c.label}>
                   <Link href={c.href} className="text-ghost hover:text-ink text-sm font-sans transition-colors duration-200 inline-block">
                     {c.label}
@@ -108,12 +107,16 @@ export function Footer() {
 
         <div className="h-px bg-zinc-800 mt-8 mb-6" />
 
+        <div className="mb-5 space-y-1 text-center text-xs leading-relaxed text-sub md:text-left">
+          <p className="font-medium text-ink">{company.legalName}<span className="mx-2 text-zinc-600" aria-hidden="true">|</span><span className="inline-block font-normal">CIN: {company.cin}</span></p>
+          <address className="not-italic">Registered office: {company.registeredOffice}</address>
+        </div>
+
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-ghost text-xs font-sans">
-            © 2026 ProfitPro. All rights reserved. · Turn Potential Into Profit.
+            © 2026 {company.legalName}. All rights reserved.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-5">
-            <button type="button" onClick={() => window.dispatchEvent(new Event(ANALYTICS_SETTINGS_EVENT))} className="inline-flex items-center gap-1.5 text-ghost hover:text-ink text-xs font-sans transition-colors"><Settings2 size={13} aria-hidden="true" />Analytics preferences</button>
             <Link href="/privacy-policy" className="text-ghost hover:text-ink text-xs font-sans transition-colors">Privacy Policy</Link>
             <span className="text-zinc-700">·</span>
             <Link href="/privacy-policy#terms-of-service" className="text-ghost hover:text-ink text-xs font-sans transition-colors">Terms of Service</Link>

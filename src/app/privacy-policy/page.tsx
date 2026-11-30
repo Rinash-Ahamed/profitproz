@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Footer } from '@/components/layout/Footer'
 import { Nav } from '@/components/layout/Nav'
+import { company } from '@/lib/company'
+import { AnalyticsPreferencesButton } from '@/components/analytics/AnalyticsPreferencesButton'
 
 export const metadata: Metadata = {
   title: 'Privacy Policy - ProfitPro',
@@ -10,8 +12,9 @@ export const metadata: Metadata = {
 
 const contact = (
   <address className="not-italic text-sub leading-7">
-    <strong className="text-ink">ProfitPro</strong><br />
-    Coimbatore, Tamil Nadu, India<br />
+    <strong className="text-ink">{company.legalName}</strong><br />
+    CIN: {company.cin}<br />
+    Registered office: {company.registeredOffice}<br />
     Email: <a href="mailto:support@profitproz.com" className="text-[#66B159] hover:underline">support@profitproz.com</a><br />
     Phone: <a href="tel:+919363509110" className="text-[#66B159] hover:underline">+91 936 350 9110</a><br />
     Website: <a href="https://www.profitproz.com" className="text-[#66B159] hover:underline">www.profitproz.com</a>
@@ -50,7 +53,7 @@ export default function PrivacyPolicyPage() {
         </nav>
 
         <article id="privacy-policy" className="surface scroll-mt-28 space-y-7 rounded-2xl p-6 md:p-9">
-          <p className="text-sm leading-7 text-sub">ProfitPro (“ProfitPro”, “we”, “our”, or “us”) respects your privacy and is committed to protecting the information you share with us. This Privacy Policy explains how we collect, use, store, and protect information when you visit <a href="https://www.profitproz.com" className="text-[#66B159] hover:underline">www.profitproz.com</a>, contact us, request a revenue audit, or use our hotel revenue management and OTA distribution services.</p>
+          <p className="text-sm leading-7 text-sub">{company.legalName}, operating under the brand ProfitPro (“ProfitPro”, “we”, “our”, or “us”), respects your privacy and is committed to protecting the information you share with us. This Privacy Policy explains how we collect, use, store, and protect information when you visit <a href="https://www.profitproz.com" className="text-[#66B159] hover:underline">www.profitproz.com</a>, contact us, request a revenue audit, or use our hotel revenue management and OTA distribution services.</p>
 
           <PolicySection title="1. Information We Collect">
             <p>We may collect information including:</p>
@@ -79,7 +82,7 @@ export default function PrivacyPolicyPage() {
           <PolicySection title="5. Data Security"><p>We use reasonable administrative, organisational, and technical safeguards designed to protect information from unauthorised access, disclosure, alteration, loss, or misuse.</p><p>However, no internet transmission or electronic storage system can be guaranteed to be completely secure.</p></PolicySection>
           <PolicySection title="6. Data Retention"><p>We retain information only for as long as reasonably necessary to provide our services, maintain business and accounting records, resolve disputes, meet contractual obligations, and meet applicable legal requirements.</p><p>Information that is no longer reasonably required may be securely deleted or anonymised.</p></PolicySection>
           <PolicySection title="7. Your Choices and Rights"><p>Subject to applicable law, you may contact us to request:</p><List><li>Information about personal data held by us</li><li>Correction of inaccurate information</li><li>Updating of your information</li><li>Deletion of information where applicable</li><li>Withdrawal of consent for processing based on consent</li></List><p>Withdrawal of consent will not affect processing already carried out lawfully before withdrawal. Requests can be submitted to <a href="mailto:support@profitproz.com" className="text-[#66B159] hover:underline">support@profitproz.com</a>.</p></PolicySection>
-          <PolicySection title="8. Cookies and Analytics"><p>With your permission, we use Google Analytics, linked to our Firebase project, to understand visits to our public website pages. Analytics cookies are optional and are not loaded until you accept. Our analytics integration excludes login, admin and staff pages and does not intentionally send enquiry form contents or account identifiers.</p><p>Your analytics preference is stored in your browser. You can decline analytics or change your choice using Analytics preferences in the footer. You may also control cookies through your browser settings. See <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="text-[#66B159] underline">Google&apos;s Privacy Policy</a> for information about Google&apos;s handling of data.</p></PolicySection>
+          <PolicySection title="8. Cookies and Analytics"><p>We use Google Analytics, linked to our Firebase project, to understand visits to our public website pages. Analytics is enabled by default unless you have turned it off. Our analytics integration excludes login, admin and staff pages and does not intentionally send enquiry form contents or account identifiers.</p><p>You can turn analytics off using Analytics preferences in the Cookie Policy section. Your choice is stored in your browser when browser storage is available. You may also control cookies through your browser settings. See <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="text-[#66B159] underline">Google&apos;s Privacy Policy</a> for information about Google&apos;s handling of data.</p></PolicySection>
           <PolicySection title="9. Third-Party Platforms"><p>Our website and services may refer to or interact with third-party platforms such as Booking.com, Agoda, Airbnb, Expedia, MakeMyTrip, Goibibo, Yatra, channel managers, and other hospitality technology providers.</p><p>These companies operate independently and maintain their own privacy policies and terms. ProfitPro is not responsible for the privacy practices of third-party websites or platforms.</p></PolicySection>
           <PolicySection title="10. Changes to This Policy"><p>We may update this Privacy Policy periodically to reflect changes in our services, technology, or applicable laws. The latest version will be published on this website with its updated effective date.</p></PolicySection>
           <PolicySection title="11. Contact Us">{contact}</PolicySection>
@@ -87,7 +90,7 @@ export default function PrivacyPolicyPage() {
 
         <article id="terms-of-service" className="surface mt-8 scroll-mt-28 space-y-7 rounded-2xl p-6 md:p-9">
           <header><h2 className="text-3xl font-semibold text-ink">Terms of Service</h2><p className="mt-2 text-sm text-sub">Effective Date: 1 January 2026</p></header>
-          <p className="text-sm leading-7 text-sub">These Terms of Service apply to the use of the ProfitPro website and services. By engaging ProfitPro for services, you agree to these terms together with any separate proposal, agreement, quotation, or service contract entered into with ProfitPro.</p>
+          <p className="text-sm leading-7 text-sub">These Terms of Service apply to the website and services of {company.legalName}, operating under the brand ProfitPro. By engaging ProfitPro for services, you agree to these terms together with any separate proposal, agreement, quotation, or service contract entered into with {company.legalName}.</p>
           <PolicySection title="1. Our Services"><p>ProfitPro provides hospitality-related business services including:</p><List><li>Hotel revenue management</li><li>Dynamic pricing support</li><li>OTA onboarding</li><li>OTA listing optimisation</li><li>Rate and inventory configuration</li><li>Distribution management</li><li>Competitor and market analysis</li><li>Revenue reporting</li><li>Related hotel consulting and support</li></List><p>The exact scope of work for each client may be defined separately in a quotation, proposal, agreement, or service plan.</p></PolicySection>
           <PolicySection title="2. Client Responsibilities"><p>Clients are responsible for:</p><List><li>Providing accurate property and business information</li><li>Providing necessary approvals and authorised platform access</li><li>Keeping ProfitPro informed of operational or commercial changes</li><li>Ensuring information supplied to ProfitPro can legally be used</li><li>Reviewing important pricing, inventory, policy, or contractual decisions when required</li></List><p>The client must not provide access to any account that they are not authorised to manage.</p></PolicySection>
           <PolicySection title="3. Revenue and Performance"><p>ProfitPro uses market information, property performance, demand patterns, competitor pricing, historical information, and other available indicators when making revenue-management recommendations or changes.</p><p>Hotel performance may be affected by numerous factors outside ProfitPro&apos;s control, including market demand, competition, property quality, guest reviews, economic conditions, weather, events, OTA algorithms, and platform policies.</p><p>Accordingly, historical results, projections, occupancy improvements, RevPAR improvements, or other performance examples do not constitute a guarantee of future results.</p></PolicySection>
@@ -111,11 +114,12 @@ export default function PrivacyPolicyPage() {
 
         <article id="cookie-policy" className="surface mt-8 scroll-mt-28 space-y-7 rounded-2xl p-6 md:p-9">
           <header><h2 className="text-3xl font-semibold text-ink">Cookie Policy</h2></header>
+          <AnalyticsPreferencesButton />
           <div className="space-y-4 text-sm leading-7 text-sub">
             <p>ProfitPro may use cookies and similar technologies on <a href="https://www.profitproz.com" className="text-[#66B159] hover:underline">www.profitproz.com</a>. Cookies are small files used by websites to remember information and improve functionality.</p>
             <p>We may use cookies for:</p>
             <List><li>Essential website functionality</li><li>Website security</li><li>Performance monitoring</li><li>Understanding website traffic</li><li>Analytics</li><li>Improving the user experience</li></List>
-            <p>Google Analytics cookies are optional. We load the analytics tag only after you accept analytics in the preference banner. You can decline without losing access to the website and reopen Analytics preferences in the footer to change your choice. Withdrawing analytics consent removes this site&apos;s accessible Google Analytics cookies and reloads the page to stop the loaded tracker. It does not affect data previously sent to Google.</p>
+            <p>Google Analytics is enabled by default on our public pages. No preference prompt is displayed automatically. You can turn analytics off without losing access to the website using Analytics preferences in the Cookie Policy section. Turning analytics off removes this site&apos;s accessible Google Analytics cookies and reloads the page to stop the loaded tracker. It does not affect data previously sent to Google. Your preference applies to the browser and site hostname where you save it.</p>
             <p>Third-party services used on our website may also place cookies according to their own privacy policies. For questions regarding cookies or privacy, contact <a href="mailto:support@profitproz.com" className="text-[#66B159] hover:underline">support@profitproz.com</a>.</p>
           </div>
         </article>

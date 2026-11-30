@@ -4,6 +4,7 @@ import { getAdminByEmail, getSecuritySettings, isFirestoreConfigured } from '@/l
 import { createMfaLoginToken, MFA_LOGIN_COOKIE } from '@/lib/mfa'
 
 import { limitLoginAccount } from '@/lib/api-rate-limit'
+import { isLocalDevelopmentRequest } from '@/lib/local-development'
 
 export async function POST(request: Request) {
   let body: unknown
@@ -50,7 +51,7 @@ export async function POST(request: Request) {
 
     if (user.role === 'admin' && isFirestoreConfigured()) {
       const admin = await getAdminByEmail(user.email)
-      if (admin?.mfaEnabled) {
+      if (admin?.mfaEnabled && !isLocalDevelopmentRequest(request)) {
         const response = NextResponse.json({ role: 'admin', mfaRequired: true })
         response.cookies.set(MFA_LOGIN_COOKIE, createMfaLoginToken(admin.email, admin.sessionVersion), {
           httpOnly: true,

@@ -86,6 +86,7 @@ let verifies = 0
 let smtpFail = false
 const env = { SMTP_HOST: 'smtp.example.invalid', SMTP_USER: 'test', SMTP_PASS: 'secret' }
 const mail = compile('src/lib/mail.ts', {
+  './company': { company: { legalName: 'Test company', cin: 'Test CIN', registeredOffice: 'Test address' } },
   nodemailer: { createTransport: (config) => {
     options = config
     return {
